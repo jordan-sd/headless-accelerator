@@ -1,0 +1,20 @@
+node_modules
+.env
+package-lock.json
+yarn.lock
+deno.lock
+
+# Local Netlify folder
+.netlify
+
+#compiled public files
+public/css/site.css
+public/js/*.theme-bundle.js
+public/js/theme-bundle.js
+public/js/theme-bundle.js.LICENSE.txt
+public/js/*.theme-bundle.js.LICENSE.txt
+public/service-worker.js
+public/workbox-*.js
+
+#examples folder
+examples

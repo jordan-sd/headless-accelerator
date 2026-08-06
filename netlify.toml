@@ -1,0 +1,19 @@
+[dev]
+  command = "npm run dev"
+  port = 8888
+  targetPort = 9000
+  publish = "public"
+  framework = "#custom"
+
+[build]
+  public = "/public"
+
+[[edge_functions]]
+  path = "/*"
+  excludedPath= ["/*.css", "/*.js"]
+  function = "index"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "frame-ancestors 'self' https://app.contentful.com https://app.eu.contentful.com"
