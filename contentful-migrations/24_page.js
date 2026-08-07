@@ -5,22 +5,13 @@ module.exports = function (migration) {
   page.createField('slug').name('Slug').type('Symbol').required(true).validations([{ 'unique': true }, { 'regexp': { 'pattern': '^[a-z0-9\\/]+(?:-[a-z0-9\\/]+)*$', 'flags': null } }])
   page.createField('seoTitle').name('SEO Title').type('Symbol').required(false)
   page.createField('seoDescription').name('SEO Description').type('Text').required(false)
-  page.createField('seoText').name('SEO Text').type('Link').required(false).items({
-    'type': 'Link',
-    'validations': [
-      {
-        'linkContentType': [
-          'seoText'
-        ]
-      },
-      {
-        'relationshipType': [
-          'Composition'
-        ]
-      }
-    ],
-    'linkType': 'Entry'
-  })
+  page.createField('seoText').name('SEO Text').type('Link').required(false).linkType('Entry').validations([
+    {
+      'linkContentType': [
+        'seoText'
+      ]
+    }
+  ])
   page.createField('sections').name('Sections').type('Array').required(false).items({
     'type': 'Link',
     'validations': [
