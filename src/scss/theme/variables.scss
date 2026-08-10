@@ -1,0 +1,267 @@
+// =============================================================================
+// UIkit variable overrides — Sleep Doctor Rebrand 2026
+// =============================================================================
+//
+// Imported at step 1 of site.scss, i.e. BEFORE UIkit's variables-theme.scss.
+// UIkit declares everything with `!default`, so whatever is assigned here wins.
+// Assignments must therefore be plain (no `!default`).
+//
+// Every value traces back to theme/_tokens.scss. Comments name the Figma style.
+//
+// =============================================================================
+
+@use "sass:map";
+
+
+// 1. Global
+// =============================================================================
+
+// -- Brand colors
+$global-primary-background: map.get($sd-primary, 60); // Primary/60  #543cdd
+$global-secondary-background: map.get($sd-primary, 80); // Primary/80  #2e1b98 — top bar + footer
+$global-success-background: map.get($sd-accent, 70); // Accent/70   #039884
+$global-warning-background: map.get($sd-secondary, 60); // Secondary/60 #e87e27
+$global-danger-background: map.get($sd-error, 70); // Error/70    #cc4a3c
+
+// -- Surfaces
+$global-background: map.get($sd-neutral, 10); // Neutral/10  #ffffff
+$global-muted-background: map.get($sd-neutral, 20); // Neutral/20  #f7f7f8
+$global-border: map.get($sd-neutral, 40); // Neutral/40  #dbdadd — matches the Figma field border
+
+// -- Ink
+// Figma specs labels and input text at Neutral/100 but never states a body-copy
+// color. Emphasis (headings, <strong>) takes Neutral/100; long-form body takes
+// Neutral/80, which is the softer read the paragraph samples imply.
+$global-emphasis-color: map.get($sd-neutral, 100); // Neutral/100 #28272a
+$global-color: map.get($sd-neutral, 80); // Neutral/80  #48464d
+$global-muted-color: map.get($sd-neutral, 60); // Neutral/60  #95939d — matches the Figma placeholder
+$global-inverse-color: map.get($sd-neutral, 10); // Neutral/10  #ffffff
+
+// -- Links
+$global-link-color: map.get($sd-primary, 60); // Primary/60
+$global-link-hover-color: map.get($sd-primary, 70); // Primary/70
+
+// -- Type scale (see $sd-title-scale / $sd-paragraph-scale)
+$global-font-family: $sd-font-family-sans;
+$global-font-size: 16px; // Paragraph/Medium/Default
+$global-line-height: 1.5; // 24 / 16
+$global-small-font-size: 0.875rem; // 14 — Paragraph/Small
+$global-medium-font-size: 1.25rem; // 20 — Title/Extra Small
+$global-large-font-size: 1.5rem; // 24 — Title/Small
+$global-xlarge-font-size: 2rem; // 32 — Title/Medium
+$global-2xlarge-font-size: 2.5rem; // 40 — Title/Large
+
+// -- Controls
+$global-control-height: $sd-control-height-medium; // 44 — Button/Medium
+$global-control-small-height: $sd-control-height-small; // 38 — Button/Small
+$global-control-large-height: $sd-control-height-large; // 54 — Button/Large
+
+// -- Shadows (Shadow/Neutral/*)
+$global-small-box-shadow: 0 6px 12px -4px rgba(57, 56, 61, 0.12); // Light 10
+$global-medium-box-shadow: 0 12px 24px -6px rgba(57, 56, 61, 0.12); // Light 30
+$global-large-box-shadow: 0 12px 24px -6px rgba(57, 56, 61, 0.24); // Medium 30
+$global-xlarge-box-shadow: 0 18px 32px -8px rgba(57, 56, 61, 0.24); // Medium 50
+
+
+// 2. Inverse (.uk-light — the purple footer and top bar)
+// =============================================================================
+
+$inverse-global-color: map.get($sd-neutral, 10); // #ffffff — footer body copy and links
+$inverse-global-muted-color: map.get($sd-tertiary, 30); // #f9d2db — footer disclaimer text
+
+// Emphasis stays white. Figma tints only the footer *column headings*
+// Secondary/40, and $inverse-global-emphasis-color is the fallback for inverse
+// links, the inverse default button and inverse nav too — recoloring it turns
+// all of those orange. $inverse-base-heading-color is the surgical hook.
+$inverse-global-emphasis-color: map.get($sd-neutral, 10); // #ffffff
+$inverse-base-heading-color: map.get($sd-secondary, 40); // #f3bf7e
+
+
+// 3. Base
+// =============================================================================
+
+$base-heading-font-family: $sd-font-family-sans;
+$base-heading-font-weight: $sd-font-weight-bold;
+$base-heading-text-transform: none;
+$base-strong-font-weight: $sd-font-weight-bold;
+
+// Mobile-first, matching UIkit's own convention: the bare variable is the
+// mobile step and `-m` is the value from $breakpoint-medium up. UIkit only
+// exposes `-m` variants for h1 and h2 — the h3/h4 desktop steps and all four
+// desktop line-heights are applied in components/_typography.scss.
+$base-h1-font-size-m: 2.5rem; // 40 — Desktop/Title/Lato/Large
+$base-h1-font-size: 2rem; // 32 — Mobile/Title/Lato/Large
+$base-h1-line-height: 1.1875; // 38 / 32 (mobile)
+
+$base-h2-font-size-m: 2rem; // 32 — Desktop/Title/Lato/Medium
+$base-h2-font-size: 1.5rem; // 24 — Mobile/Title/Lato/Medium
+$base-h2-line-height: 1.25; // 30 / 24 (mobile)
+
+$base-h3-font-size: 1.25rem; // 20 — Mobile/Title/Lato/Small
+$base-h3-line-height: 1.3; // 26 / 20 (mobile)
+
+$base-h4-font-size: 1.125rem; // 18 — Mobile/Title/Lato/Extra Small
+$base-h4-line-height: 1.2222; // 22 / 18 (mobile)
+
+
+// 4. Buttons
+// =============================================================================
+//
+// Figma "Button" component set: Size x Color x Width x Icon x State.
+// Color maps onto UIkit modifiers as:
+//   Blue -> primary | White -> default | Orange -> secondary
+//   Light Blue / Green -> custom modifiers in components/_buttons.scss
+// Radius, font-weight and text-transform are applied in theme/button-mixins.scss.
+
+$button-text-transform: none; // UIkit's theme default is uppercase; Figma is sentence case
+
+$button-font-size: 1rem; // 16 — Desktop/Label/Medium Button
+$button-padding-horizontal: 32px;
+$button-small-font-size: 0.875rem; // 14 — Desktop/Label/Small Button
+$button-small-padding-horizontal: 24px;
+$button-large-font-size: 1.125rem; // 18 — Desktop/Label/Large Button
+$button-large-padding-horizontal: 40px;
+
+// -- primary = Figma Color=Blue
+$button-primary-background: map.get($sd-primary, 60); // #543cdd
+$button-primary-color: map.get($sd-neutral, 10);
+$button-primary-hover-background: map.get($sd-primary, 70); // #3b22c3
+$button-primary-hover-color: map.get($sd-neutral, 10);
+$button-primary-active-background: map.get($sd-primary, 80); // #2e1b98
+$button-primary-active-color: map.get($sd-neutral, 10);
+
+// -- default = Figma Color=White
+// Figma draws these borderless; a Neutral/40 hairline keeps a white button
+// legible on a white surface.
+$button-default-background: map.get($sd-neutral, 10); // #ffffff
+$button-default-color: map.get($sd-neutral, 100); // #28272a
+$button-default-border: map.get($sd-neutral, 40); // #dbdadd
+$button-default-hover-background: map.get($sd-primary, 20); // #ece9fb
+$button-default-hover-color: map.get($sd-primary, 80); // #2e1b98
+$button-default-hover-border: map.get($sd-primary, 20);
+$button-default-active-background: map.get($sd-primary, 30); // #cbc4f6
+$button-default-active-color: map.get($sd-primary, 80);
+$button-default-active-border: map.get($sd-primary, 30);
+
+// -- secondary = Figma Color=Orange
+$button-secondary-background: map.get($sd-secondary, 40); // #f3bf7e
+$button-secondary-color: map.get($sd-neutral, 100); // #28272a
+$button-secondary-hover-background: map.get($sd-secondary, 50); // #ed9a4a
+$button-secondary-hover-color: map.get($sd-neutral, 100);
+$button-secondary-active-background: map.get($sd-secondary, 60); // #e87e27
+$button-secondary-active-color: map.get($sd-neutral, 100);
+
+// -- danger: derived from the Error ramp; Figma publishes no danger button
+$button-danger-background: map.get($sd-error, 70); // #cc4a3c
+$button-danger-color: map.get($sd-neutral, 10);
+
+// -- disabled: Figma only specs this on Color=White
+$button-disabled-background: map.get($sd-neutral, 40); // #dbdadd
+$button-disabled-color: map.get($sd-neutral, 60); // #95939d
+$button-disabled-border: map.get($sd-neutral, 40);
+
+// -- text / link buttons
+$button-text-color: map.get($sd-primary, 60);
+$button-text-hover-color: map.get($sd-primary, 70);
+$button-link-color: map.get($sd-primary, 60);
+$button-link-hover-color: map.get($sd-primary, 70);
+
+
+// 5. Forms
+// =============================================================================
+//
+// Figma "Text Field" / "Dropdown Field" / "Message Field", Device=Desktop.
+// Radius comes from theme/form-mixins.scss (UIkit has no $form-border-radius).
+
+$form-height: $sd-control-height-large; // 54
+$form-padding-horizontal: 20px;
+$form-small-height: $sd-control-height-medium; // 44
+$form-small-padding-horizontal: 16px;
+$form-multi-line-padding-horizontal: 24px; // Message Field
+$form-multi-line-padding-vertical: 16px;
+
+$form-background: map.get($sd-neutral, 10); // #ffffff
+$form-color: map.get($sd-neutral, 100); // #28272a
+$form-focus-background: map.get($sd-neutral, 10);
+$form-focus-color: map.get($sd-neutral, 100);
+$form-placeholder-color: map.get($sd-neutral, 60); // #95939d
+
+$form-border: map.get($sd-neutral, 40); // #dbdadd
+$form-focus-border: map.get($sd-primary, 60); // #543cdd
+
+$form-disabled-background: map.get($sd-neutral, 30); // #efeef0
+$form-disabled-border: map.get($sd-neutral, 50); // #bab9c0
+$form-disabled-color: map.get($sd-neutral, 60); // #95939d
+
+$form-danger-border: map.get($sd-error, 70); // #cc4a3c
+$form-danger-color: map.get($sd-error, 70);
+$form-success-border: map.get($sd-accent, 70); // #039884
+$form-success-color: map.get($sd-accent, 70);
+
+$form-label-color: map.get($sd-neutral, 100); // #28272a — Lato 700 16/20
+$form-select-icon-color: map.get($sd-neutral, 100);
+$form-select-disabled-icon-color: map.get($sd-neutral, 60);
+
+// -- Radio / checkbox (Figma "Radio" / "Checkbox", Size=Large 24, Size=Small 20)
+$form-radio-size: 20px;
+$form-small-radio-size: 20px;
+$form-radio-background: map.get($sd-neutral, 10);
+$form-radio-border: map.get($sd-neutral, 50); // #bab9c0
+$form-radio-checked-background: map.get($sd-primary, 60); // #543cdd
+$form-radio-checked-icon-color: map.get($sd-neutral, 10);
+$form-radio-checked-focus-background: map.get($sd-primary, 70); // #3b22c3
+$form-radio-focus-border: map.get($sd-primary, 60);
+$form-radio-disabled-background: map.get($sd-neutral, 30);
+$form-radio-disabled-border: map.get($sd-neutral, 50);
+$form-radio-disabled-icon-color: map.get($sd-neutral, 60);
+
+
+// 6. Labels / tags
+// =============================================================================
+//
+// Figma "Tag": 20px tall, padding 2/8, radius 4, Lato 700 11/16 uppercase.
+// Blue is the base; the other colors are modifiers in components/_tags.scss.
+
+$label-background: map.get($sd-primary, 20); // #ece9fb
+$label-color: map.get($sd-primary, 70); // #3b22c3
+$label-font-size: 11px;
+$label-line-height: 16px;
+$label-padding-vertical: 2px;
+$label-padding-horizontal: 8px;
+$label-border-radius: $sd-radius-tag; // 4px
+$label-text-transform: uppercase;
+
+$label-success-background: map.get($sd-accent, 20); // #d4faed
+$label-success-color: map.get($sd-accent, 80); // #027a6d
+$label-warning-background: map.get($sd-secondary, 20); // #fceed8
+$label-warning-color: map.get($sd-secondary, 80); // #b44d1a
+$label-danger-background: map.get($sd-tertiary, 20); // #fce7ea
+$label-danger-color: map.get($sd-tertiary, 80); // #c32e5e
+
+// Badges keep UIkit's pill shape but pick up the brand primary.
+$badge-background: map.get($sd-primary, 60);
+$badge-color: map.get($sd-neutral, 10);
+$badge-font-size: 11px; // Desktop/Label/Badge
+
+
+// 7. Navbar
+// =============================================================================
+//
+// Figma "Header", Size=Desktop Style=Standard: 80px white main nav over a
+// #2e1b98 top bar. Only the main-nav tier is expressible through UIkit
+// variables — the top bar needs markup and is out of scope here.
+
+$navbar-background: map.get($sd-neutral, 10); // #ffffff
+$navbar-nav-item-height: 80px;
+$navbar-nav-item-padding-horizontal: 12px; // Figma gap 24 => 12 either side
+$navbar-nav-item-font-size: 0.875rem; // 14 — Lato 700 14/18
+$navbar-nav-item-font-family: $sd-font-family-sans;
+$navbar-nav-item-color: map.get($sd-neutral, 100); // #28272a
+$navbar-nav-item-hover-color: map.get($sd-primary, 60); // #543cdd
+$navbar-nav-item-onclick-color: map.get($sd-primary, 70);
+$navbar-nav-item-active-color: map.get($sd-primary, 60);
+$navbar-nav-item-text-transform: none; // UIkit's theme default is uppercase
+
+$navbar-dropdown-background: map.get($sd-neutral, 10);
+$navbar-dropdown-color: map.get($sd-neutral, 80);
+$navbar-dropdown-box-shadow: 0 12px 24px -6px rgba(57, 56, 61, 0.12); // Shadow/Neutral/Light 30

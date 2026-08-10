@@ -1,0 +1,27 @@
+// =============================================================================
+// Navbar hook overrides
+// =============================================================================
+//
+// Imported at step 3 of site.scss. Redefining a hook REPLACES UIkit's version,
+// so the lines marked "from UIkit" must stay — compare against
+// node_modules/uikit/src/scss/mixins-theme.scss on every UIkit upgrade.
+//
+// Source: Figma "Header", Size=Desktop Style=Standard — main nav links are
+// Lato 700 14/18 in Neutral/100, 24px apart, on an 80px white bar.
+//
+// The Figma header's second tier (the #2e1b98 top bar with contact info, promo
+// text, search and cart) is not expressible through UIkit variables. It needs
+// markup changes in netlify/edge-functions/index.js and is deliberately out of
+// scope here.
+//
+// =============================================================================
+
+@mixin hook-navbar-nav-item() {
+    // -- from UIkit
+    text-transform: $navbar-nav-item-text-transform;
+    transition: 0.1s ease-in-out;
+    transition-property: color, background-color;
+
+    // -- Sleep Doctor
+    font-weight: $sd-font-weight-bold;
+}

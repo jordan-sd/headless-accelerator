@@ -1,0 +1,60 @@
+// =============================================================================
+// Brand tokens as CSS custom properties
+// =============================================================================
+//
+// Generated from the maps in theme/_tokens.scss, so this file never needs
+// hand-editing when a brand value changes.
+//
+// These exist because two consumers can't reach Sass variables:
+//   1. The Contentful `settings.customStyles` field, injected raw into <head>
+//      by renderHead() in netlify/edge-functions/index.js.
+//   2. Runtime-rendered markup in src/components/*.js.
+//
+// Naming: --sd-<ramp>-<step>, --sd-gradient-<n>, --sd-shadow-<tint>-<level>-<depth>.
+//
+// =============================================================================
+
+@use "sass:list";
+@use "sass:map";
+@use "sass:meta";
+
+:root {
+    // -- Color ramps: --sd-primary-60, --sd-neutral-100, …
+    @each $name, $ramp in $sd-palettes {
+        @each $step, $value in $ramp {
+            --sd-#{$name}-#{$step}: #{$value};
+        }
+    }
+
+    // -- Gradients: --sd-gradient-1 … --sd-gradient-6
+    @each $n, $value in $sd-gradients {
+        --sd-gradient-#{$n}: #{$value};
+    }
+
+    // -- Shadows: --sd-shadow-neutral-light-10, --sd-shadow-primary-dark-50, …
+    // 3 tints x 3 opacity levels x 3 depths = the full 27-style Figma set.
+    @each $tint, $rgb in $sd-shadow-tints {
+        @each $level, $alpha in $sd-shadow-levels {
+            @each $depth, $geometry in $sd-shadow-depths {
+                $offset: list.nth($geometry, 1);
+                $blur: list.nth($geometry, 2);
+                $spread: list.nth($geometry, 3);
+                $color: rgba(list.nth($rgb, 1), list.nth($rgb, 2), list.nth($rgb, 3), $alpha);
+                --sd-shadow-#{$tint}-#{$level}-#{$depth}: #{0 $offset $blur $spread $color};
+            }
+        }
+    }
+
+    // -- Type
+    // Interpolation unquotes strings, so the families are quoted explicitly to
+    // keep multi-word names like "PT Serif" and "Segoe UI" valid.
+    --sd-font-sans: #{meta.inspect($sd-font-family-sans)};
+    --sd-font-serif: #{meta.inspect($sd-font-family-serif)};
+    --sd-font-weight-regular: #{$sd-font-weight-regular};
+    --sd-font-weight-bold: #{$sd-font-weight-bold};
+
+    // -- Shape
+    --sd-radius-tag: #{$sd-radius-tag};
+    --sd-radius-field: #{$sd-radius-field};
+    --sd-radius-pill: #{$sd-radius-pill};
+}

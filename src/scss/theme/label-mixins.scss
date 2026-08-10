@@ -1,0 +1,22 @@
+// =============================================================================
+// Label / tag hook overrides
+// =============================================================================
+//
+// Imported at step 3 of site.scss. Redefining a hook REPLACES UIkit's version,
+// so the lines marked "from UIkit" must stay — compare against
+// node_modules/uikit/src/scss/mixins-theme.scss on every UIkit upgrade.
+//
+// Source: Figma "Tag" — Lato 700 11/16 uppercase, radius 4, padding 2/8.
+// Everything but font-weight is variable-driven in theme/variables.scss.
+//
+// =============================================================================
+
+@mixin hook-label() {
+    // -- from UIkit
+    border-radius: $label-border-radius;
+    text-transform: $label-text-transform;
+
+    // -- Sleep Doctor
+    font-weight: $sd-font-weight-bold;
+    letter-spacing: 0;
+}

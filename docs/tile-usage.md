@@ -62,7 +62,7 @@ The Tile component creates styled content blocks using UI Kit's tile system. Til
 
 **Child Component** (Optional, Reference)
 - Single component reference
-- Supports: Accordion, Article, Card, Cover, Custom HTML, Grid, Image Hotspot, Product, Slider, Slideshow
+- Supports: Accordion, Article, Card, Cover, Custom HTML, Grid, Image Hotspot, Slider, Slideshow
 - Useful for creating tiles with cards or other structured content
 
 ## UI Kit Tile Styles

@@ -1,0 +1,185 @@
+// =============================================================================
+// Sleep Doctor design tokens — Rebrand 2026
+// =============================================================================
+//
+// Source: Figma "SD Library — Rebrand 2026"
+//   https://www.figma.com/design/brbBsCFJbbvnsdwpmQor9T/SD-Library---Rebrand-2026
+//
+// Values were read from the file's *published styles* via the Figma REST API
+// (59 fill, 89 text, 27 effect styles). This file is the single source of
+// truth for brand values — nothing below it should hardcode a hex.
+//
+// This file emits no CSS. It only declares variables and maps consumed by
+// theme/variables.scss and global/css-vars.scss.
+//
+// =============================================================================
+
+
+// 1. Color ramps
+// =============================================================================
+
+$sd-primary: (
+    10: #faf9ff,
+    20: #ece9fb,
+    30: #cbc4f6,
+    40: #a092ec,
+    50: #7a67e4,
+    60: #543cdd,
+    70: #3b22c3,
+    80: #2e1b98,
+    90: #21136d,
+    100: #140b41,
+);
+
+$sd-secondary: (
+    10: #fef8ee,
+    20: #fceed8,
+    30: #f9e0be,
+    40: #f3bf7e,
+    50: #ed9a4a,
+    60: #e87e27,
+    70: #d9651d,
+    80: #b44d1a,
+    90: #74351a,
+    100: #3f190b,
+);
+
+$sd-tertiary: (
+    10: #fff5f7,
+    20: #fce7ea,
+    30: #f9d2db,
+    40: #f5b8c7,
+    50: #f29aae,
+    60: #ee7e9a,
+    70: #e25179,
+    80: #c32e5e,
+    90: #a21e4c,
+    100: #611031,
+);
+
+$sd-accent: (
+    10: #ecfdf8,
+    20: #d4faed,
+    30: #b5f5e3,
+    40: #81e9d1,
+    50: #3fd8bb,
+    60: #0dbca0,
+    70: #039884,
+    80: #027a6d,
+    90: #056057,
+    100: #054f49,
+);
+
+$sd-neutral: (
+    10: #ffffff,
+    20: #f7f7f8,
+    30: #efeef0,
+    40: #dbdadd,
+    50: #bab9c0,
+    60: #95939d,
+    70: #626069,
+    80: #48464d,
+    90: #39383d,
+    100: #28272a,
+);
+
+// Figma only publishes three steps of the error ramp.
+$sd-error: (
+    10: #fff2f0,
+    30: #fbccc6,
+    70: #cc4a3c,
+);
+
+// Every ramp, keyed by the name used in CSS custom properties.
+$sd-palettes: (
+    "primary": $sd-primary,
+    "secondary": $sd-secondary,
+    "tertiary": $sd-tertiary,
+    "accent": $sd-accent,
+    "neutral": $sd-neutral,
+    "error": $sd-error,
+);
+
+
+// 2. Gradients
+// =============================================================================
+//
+// UIkit has no gradient variables — these surface as custom properties only.
+
+$sd-gradients: (
+    1: linear-gradient(90deg, #543cdd 0%, #d35592 50%, #e87e27 100%),
+    2: linear-gradient(90deg, #543cdd 0%, #a149c9 50%, #e25179 100%),
+    3: linear-gradient(90deg, #e25179 0%, #e87e27 100%),
+    4: linear-gradient(90deg, #a092ec 0%, #e99aac 50%, #f3bf7e 100%),
+    5: linear-gradient(90deg, #a092ec 0%, #d9aaeb 50%, #f5b8c7 100%),
+    6: linear-gradient(90deg, #f5b8c7 0%, #f3bf7e 100%),
+);
+
+
+// 3. Shadows
+// =============================================================================
+//
+// The Figma set is a 3x3x3 matrix: three tints (Neutral / Primary / Secondary),
+// three depths (10 / 30 / 50), three opacities (Light .12 / Medium .24 /
+// Dark .36). Geometry is shared across every tint, so it is expressed once.
+
+$sd-shadow-tints: (
+    "neutral": (57, 56, 61),
+    "primary": (33, 19, 109),
+    "secondary": (116, 53, 26),
+);
+
+$sd-shadow-levels: (
+    "light": 0.12,
+    "medium": 0.24,
+    "dark": 0.36,
+);
+
+// depth => (y-offset, blur, spread)
+$sd-shadow-depths: (
+    10: (6px, 12px, -4px),
+    30: (12px, 24px, -6px),
+    50: (18px, 32px, -8px),
+);
+
+
+// 4. Typography
+// =============================================================================
+
+$sd-font-family-sans: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$sd-font-family-serif: "PT Serif", Georgia, "Times New Roman", serif;
+
+$sd-font-weight-regular: 400;
+$sd-font-weight-bold: 700;
+
+// Title scale — Lato/PT Serif 700. Each step is (desktop-size, desktop-line,
+// mobile-size, mobile-line) straight from the Figma text styles. Figma stops
+// publishing mobile titles above Large, so XL/XXL reuse their desktop values.
+$sd-title-scale: (
+    "xxl": (60px, 68px, 60px, 68px),
+    "xl": (48px, 54px, 48px, 54px),
+    "large": (40px, 46px, 32px, 38px),
+    "medium": (32px, 38px, 24px, 30px),
+    "small": (24px, 30px, 20px, 26px),
+    "xsmall": (20px, 24px, 18px, 22px),
+);
+
+// Body / paragraph scale — (desktop-size, desktop-line, mobile-size, mobile-line)
+$sd-paragraph-scale: (
+    "large": (18px, 26px, 16px, 24px),
+    "medium": (16px, 24px, 14px, 22px),
+    "small": (14px, 22px, 12px, 20px),
+    "xsmall": (12px, 20px, 12px, 20px),
+);
+
+
+// 5. Shape and control geometry
+// =============================================================================
+
+$sd-radius-tag: 4px;
+$sd-radius-field: 8px;
+$sd-radius-pill: 9999px; // Figma uses 150px on a 44px control — i.e. fully round
+
+$sd-control-height-large: 54px;
+$sd-control-height-medium: 44px;
+$sd-control-height-small: 38px;

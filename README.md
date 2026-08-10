@@ -45,7 +45,6 @@ Detailed documentation is available for each component in the `/docs` folder:
 - **[Custom HTML Component](docs/custom-html-usage.md)**: Raw HTML and script embedding
 - **[Grid Component](docs/grid-usage.md)**: Responsive grid layouts for arranging components
 - **[Image Hotspot Component](docs/image-hotspot-usage.md)**: Interactive image markers with hover/click drops
-- **[Product Component](docs/product-usage.md)**: E-commerce product displays with Shopify integration
 
 ### Quick Reference
 

@@ -1,0 +1,23 @@
+// =============================================================================
+// Tag modifiers
+// =============================================================================
+//
+// Figma "Tag" component set. Four of the five colors are a light tint on a
+// dark ramp-mate from the same family; the fifth is the solid discount pill.
+//
+//   Blue   #ece9fb / #3b22c3  -> .uk-label            (theme/variables.scss)
+//   Orange #fceed8 / #b44d1a  -> .uk-label-warning    (theme/variables.scss)
+//   Pink   #fce7ea / #c32e5e  -> .uk-label-danger     (theme/variables.scss)
+//   Green  #d4faed / #027a6d  -> .uk-label-success    (theme/variables.scss)
+//   Green (Discount) #039884 / #ffffff -> .uk-label-discount  (here)
+//
+// Only the discount pill needs new CSS — the other four are variable-driven.
+//
+// =============================================================================
+
+@use "sass:map";
+
+.uk-label-discount {
+    background-color: map.get($sd-accent, 70); // #039884
+    color: map.get($sd-neutral, 10); // #ffffff
+}
