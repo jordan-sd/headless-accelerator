@@ -58,6 +58,13 @@ export default class Cover extends ComponentAbstract {
       coverElem = document.createElement('video')
       coverElem.src = coverData.media.url
       coverElem.setAttribute('loading', 'lazy')
+      coverElem.setAttribute('loop', true)
+      coverElem.setAttribute('playsinline', true)
+      coverElem.setAttribute('autoplay', true)
+      coverElem.setAttribute('muted', true)
+      // the muted attribute only sets defaultMuted on script-created elements,
+      // so set the property too or autoplay is blocked
+      coverElem.muted = true
       this.applyLivePreviewProps(coverElem, coverData.sys.id, 'media')
       containerElem.append(coverElem)
     } else {

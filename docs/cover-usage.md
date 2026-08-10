@@ -59,6 +59,10 @@ npx contentful-migration --space-id YOUR_SPACE_ID --access-token YOUR_ACCESS_TOK
   <canvas width="1200" height="600"></canvas>
   <video src="https://videos.ctfassets.net/space/hero-video.mp4" 
          loading="lazy" 
+         loop="true" 
+         playsinline="true" 
+         autoplay="true" 
+         muted="true" 
          uk-cover="true"></video>
 </div>
 ```
@@ -85,7 +89,8 @@ Best for: Hero banners, backgrounds, featured images
 Best for: Video backgrounds, promotional content
 - Supports video file formats (MP4, WebM, etc.)
 - Automatic lazy loading
-- No autoplay (follows browser policies)
+- Loops continuously
+- Autoplays muted and inline, satisfying browser autoplay policies
 
 ### Embed Cover
 Best for: YouTube videos, interactive content, maps
@@ -206,7 +211,7 @@ Use as section background:
 
 - Ensure media has descriptive alt text (images) or titles
 - Provide alternative content for users who cannot view media
-- Consider autoplay policies for videos
+- Videos autoplay muted on loop with no controls; avoid content that flashes or distracts, and respect `prefers-reduced-motion` where possible
 - Test with screen readers
 
 ## Browser Support
