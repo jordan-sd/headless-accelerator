@@ -67,7 +67,7 @@ function renderHeader (settings) {
     navbarContent = `
       <div class="uk-navbar-left">
         <a class="uk-navbar-item uk-logo" href="/" aria-label="Back to Home">
-          <img src="/assets/images/logo.svg" alt="Logo" class="logo-image" style="max-height: 50px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <img src="/assets/images/logo.svg" alt="Logo" class="logo-image" style="max-height: 36px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
           <span class="logo-text" style="display: none;">${settings.title || 'Logo'}</span>
         </a>
       </div>
@@ -81,7 +81,7 @@ function renderHeader (settings) {
     navbarContent = `
       <div class="uk-navbar-left">
         <a class="uk-navbar-item uk-logo" href="/" aria-label="Back to Home">
-          <img src="/assets/images/logo.svg" alt="Logo" class="logo-image" style="max-height: 50px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <img src="/assets/images/logo.svg" alt="Logo" class="logo-image" style="max-height: 36px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
           <span class="logo-text" style="display: none;">${settings.title || 'Logo'}</span>
         </a>
       </div>
@@ -96,7 +96,7 @@ function renderHeader (settings) {
     navbarContent = `
       <div class="uk-navbar-left">
         <a class="uk-navbar-item uk-logo" href="/" aria-label="Back to Home">
-          <img src="/assets/images/logo.svg" alt="Logo" class="logo-image" style="max-height: 50px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <img src="/assets/images/logo.svg" alt="Logo" class="logo-image" style="max-height: 36px;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
           <span class="logo-text" style="display: none;">${settings.title || 'Logo'}</span>
         </a>
         <ul class="uk-navbar-nav">
