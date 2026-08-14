@@ -9,11 +9,9 @@ The Image Hotspot component creates interactive images with clickable markers th
 The image hotspot component requires two content types. Run these migrations in order:
 
 ```bash
-# Create hotspot content type (individual markers)
-npx contentful-migration --space-id YOUR_SPACE_ID --access-token YOUR_ACCESS_TOKEN contentful-migrations/06_hotspot.js
-
-# Create image hotspot content type (main component)
-npx contentful-migration --space-id YOUR_SPACE_ID --access-token YOUR_ACCESS_TOKEN contentful-migrations/07_imageHotspot.js
+# 07 creates the hotspot type (individual markers),
+# 08 the image hotspot component that references it
+npm run migrate -- 07 08
 ```
 
 ## Features

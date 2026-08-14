@@ -46,87 +46,100 @@ Detailed documentation is available for each component in the `/docs` folder:
 - **[Grid Component](docs/grid-usage.md)**: Responsive grid layouts for arranging components
 - **[Image Hotspot Component](docs/image-hotspot-usage.md)**: Interactive image markers with hover/click drops
 
+### Contentful Setup
+
+Content types are defined as [contentful-migration](https://github.com/contentful/contentful-migration)
+scripts in `/contentful-migrations`, numbered in the order they must be applied.
+To provision a new space, set `CONTENTFUL_SPACE`, `CONTENTFUL_ENVIRONMENT` and
+`CONTENTFUL_MANAGEMENT_TOKEN` in `.env`, then run them all:
+
+```bash
+npm run migrate
+```
+
+`CONTENTFUL_MANAGEMENT_TOKEN` is a Content Management API personal access token
+(Contentful → Settings → API keys → Content management tokens). It is not
+`CONTENTFUL_TOKEN`, which is the read-only delivery token the site renders with.
+
+To apply a subset — topping up a space that already has the earlier types —
+name the migrations by number or filename:
+
+```bash
+npm run migrate -- 25 26          # just the site settings content type
+npm run migrate -- --list         # print the plan without applying anything
+```
+
+> contentful-migration does not track which migrations a space has already seen.
+> Re-applying one fails on the first field it tries to create twice, so run the
+> full set only against a new space.
+
 ### Quick Reference
+
+The numbers below are the migrations each component needs, for use with
+`npm run migrate -- <numbers>`. They are already included in a full
+`npm run migrate`.
 
 #### Accordion Component
 ```bash
-# Create accordion content types
-npx contentful-migration --space-id YOUR_SPACE_ID --access-token YOUR_ACCESS_TOKEN contentful-migrations/26_accordion.js
-npx contentful-migration --space-id YOUR_SPACE_ID --access-token YOUR_ACCESS_TOKEN contentful-migrations/27_accordionItem.js
+npm run migrate -- 01 02
 ```
 - **Features**: Collapsible sections, rich text content, animation control
 - **Use Cases**: FAQs, feature lists, organized content sections
 
 #### Article Component
 ```bash
-# Uses existing migration: 01_article.js
+npm run migrate -- 03
 ```
 - **Features**: Multiple content formats (markdown, rich text, HTML), author attribution, lead text
 - **Use Cases**: Blog posts, news articles, documentation, editorial content
 
 #### Card Component
 ```bash
-# Create card content type
-npx contentful-migration --space-id YOUR_SPACE_ID --access-token YOUR_ACCESS_TOKEN contentful-migrations/29_card.js
+npm run migrate -- 04
 ```
 - **Features**: Flexible layouts, image positioning, interactive elements, multiple styles
 - **Use Cases**: Feature highlights, team members, service offerings, product previews
 
 #### Cover Component
 ```bash
-# Uses existing migration: 03_cover.js
+npm run migrate -- 05
 ```
 - **Features**: Responsive media containers, video/image support, embed functionality
 - **Use Cases**: Hero banners, background media, featured content, video presentations
 
 #### Custom HTML Component
 ```bash
-# Create custom HTML content type
-npx contentful-migration --space-id YOUR_SPACE_ID --access-token YOUR_ACCESS_TOKEN contentful-migrations/06_customHtml.js
+npm run migrate -- 06
 ```
 - **Features**: Raw HTML insertion, script execution, widget embedding
 - **Use Cases**: Third-party widgets, custom forms, analytics codes, interactive content
 
 #### Grid Component
 ```bash
-# Create grid content type
-npx contentful-migration --space-id YOUR_SPACE_ID --access-token YOUR_ACCESS_TOKEN contentful-migrations/15_grid.js
-
-# Update section to support grid
-npx contentful-migration --space-id YOUR_SPACE_ID --access-token YOUR_ACCESS_TOKEN contentful-migrations/16_update_section_components.js
+# 15 creates the tile type; 16 creates grid and adds it to tile
+npm run migrate -- 15 16
 ```
 - **Features**: Responsive layouts, breakpoint controls, gap sizing, match height, nested grids
 - **Use Cases**: Card grids, mixed component layouts, responsive galleries, complex page structures
 
 #### Image Hotspot Component
 ```bash
-# Create hotspot content type
-npx contentful-migration --space-id YOUR_SPACE_ID --access-token YOUR_ACCESS_TOKEN contentful-migrations/07_hotspot.js
-
-# Create image hotspot content type
-npx contentful-migration --space-id YOUR_SPACE_ID --access-token YOUR_ACCESS_TOKEN contentful-migrations/08_imageHotspot.js
+# 07 creates the hotspot type, 08 the image hotspot that references it
+npm run migrate -- 07 08
 ```
 - **Features**: Interactive image markers, customizable drops, hover/click triggers, responsive positioning
 - **Use Cases**: Product showcases, interactive diagrams, location maps, feature highlights
 
 #### Slider Component
 ```bash
-# Create slider item content type
-npx contentful-migration --space-id YOUR_SPACE_ID --access-token YOUR_ACCESS_TOKEN contentful-migrations/11_sliderItem.js
-
-# Create slider content type
-npx contentful-migration --space-id YOUR_SPACE_ID --access-token YOUR_ACCESS_TOKEN contentful-migrations/12_slider.js
+npm run migrate -- 11 12
 ```
 - **Features**: Responsive carousel, multiple layouts, autoplay, navigation options, touch/swipe support
 - **Use Cases**: Hero banners, product showcases, testimonials, image galleries, content carousels
 
 #### Slideshow Component
 ```bash
-# Create slideshow slide content type
-npx contentful-migration --space-id YOUR_SPACE_ID --access-token YOUR_ACCESS_TOKEN contentful-migrations/13_slideshowSlide.js
-
-# Create slideshow content type
-npx contentful-migration --space-id YOUR_SPACE_ID --access-token YOUR_ACCESS_TOKEN contentful-migrations/14_slideshow.js
+npm run migrate -- 13 14
 ```
 - **Features**: Full-screen slideshow, background images/videos, content overlays, Ken Burns effect, parallax animations
 - **Use Cases**: Hero sections, portfolio displays, storytelling, brand showcases, immersive presentations
@@ -134,6 +147,7 @@ npx contentful-migration --space-id YOUR_SPACE_ID --access-token YOUR_ACCESS_TOK
 #### Product Component
 ```bash
 # Requires existing Shopify integration
+npm run migrate -- 09 10
 ```
 - **Features**: Shopify product integration, image galleries, variant selection, cart functionality
 - **Use Cases**: Product pages, e-commerce displays, shopping experiences

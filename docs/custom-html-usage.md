@@ -9,7 +9,7 @@ The Custom HTML component allows content editors to insert raw HTML content dire
 The custom HTML component expects a `customHtml` content type in Contentful. Create it using the migration:
 
 ```bash
-npx contentful-migration --space-id YOUR_SPACE_ID --access-token YOUR_ACCESS_TOKEN contentful-migrations/28_customHtml.js
+npm run migrate -- 06
 ```
 
 ## Features

@@ -17,9 +17,11 @@ src/scss/
 │   ├── form-mixins.scss      hook-form()        — 8px radius, 18px text; hook-form-danger()
 │   ├── label-mixins.scss     hook-label()       — weight 700
 │   └── navbar-mixins.scss    hook-navbar-nav-item() — weight 700
+│                             hook-navbar-dropdown-dropbar() — dropbar shadow
 ├── components/               additive CSS, imported AFTER uikit.scss
 │   ├── _typography.scss      desktop h3/h4 steps, .uk-heading-serif
 │   ├── _buttons.scss         .uk-button-light-blue, .uk-button-green
+│   ├── _navbar.scss          logo sizing, mega-menu columns, off-canvas drawer
 │   ├── _tags.scss            .uk-label-discount
 │   └── _forms.scss           .uk-form-label-optional, .uk-form-error
 └── global/
@@ -91,6 +93,18 @@ Buttons — Figma publishes five colors against UIkit's four solid modifiers:
 Tags — Blue is the base `.uk-label`; Orange/Pink/Green map to
 `.uk-label-warning` / `-danger` / `-success`, plus `.uk-label-discount`.
 
+Header — the navbar tier is variable-driven (`$navbar-*` in §7 of
+`theme/variables.scss`): an 80px white bar, Lato 700 14/18 links in Neutral/100
+going Primary/60 on hover. `$navbar-dropdown-width: 220px` is the *per-column*
+width, so UIkit's `.uk-navbar-dropdown-width-3` yields a 660px mega menu. The
+mobile drawer (§8) inherits Primary/80 from `$global-secondary-background` and
+gets `.uk-light` automatically via UIkit's `$offcanvas-bar-color-mode: light`.
+
+Anything the header needs that has no variable behind it — the centered-logo
+layouts, mega-menu column headings, `.site-navbar-full` — lives in
+`components/_navbar.scss`. Which layout renders is a content decision; see
+[site-settings-usage.md](./site-settings-usage.md).
+
 Inverse (`.uk-light`, i.e. the purple footer) keeps white emphasis so links and
 the default button stay legible; only `$inverse-base-heading-color` is tinted
 Secondary/40 to match the Figma footer column headings.
@@ -118,10 +132,12 @@ into PT Serif, matching Figma's parallel `Title/PT Serif/*` scale.
 
 ## Known gaps
 
-- **Header/footer markup.** The theme brings the existing `uk-navbar` on-brand,
-  but Figma's two-tier header (purple top bar with promo text, search and cart
-  over an 80px white main nav) and 4-column footer need markup changes in
-  `netlify/edge-functions/index.js`. Not attempted here.
+- **Header promo tier.** Figma's purple top bar (contact info, promo text, search
+  and cart) above the main nav has no markup yet. The main nav itself now covers
+  the five UIkit layouts, mega menus and a mobile drawer.
+- **Footer markup.** Figma's 4-column footer needs markup in
+  `netlify/edge-functions/index.js`; `renderFooter()` still emits a flat
+  `uk-subnav` and ignores `children`.
 - **Toggle switch.** Figma publishes one; UIkit has no toggle component.
 - **Figma Variables.** Values were read from the file's *published styles*, not
   Figma Variables — the API token lacks the `file_variables:read` scope. Worth

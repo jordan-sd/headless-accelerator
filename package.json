@@ -47,6 +47,7 @@
     "build": "webpack",
     "dev": "webpack-dev-server --config webpack.dev.config.js",
     "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "migrate": "node run-migrations.js"
   }
 }

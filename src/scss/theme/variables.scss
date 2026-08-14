@@ -265,3 +265,27 @@ $navbar-nav-item-text-transform: none; // UIkit's theme default is uppercase
 $navbar-dropdown-background: map.get($sd-neutral, 10);
 $navbar-dropdown-color: map.get($sd-neutral, 80);
 $navbar-dropdown-box-shadow: 0 12px 24px -6px rgba(57, 56, 61, 0.12); // Shadow/Neutral/Light 30
+
+// Per-column width. UIkit multiplies this for .uk-navbar-dropdown-width-N, so a
+// three-column mega menu (see renderDropdown in the edge function) is 660px.
+$navbar-dropdown-width: 220px;
+$navbar-dropdown-grid-gutter-horizontal: 30px; // = $global-gutter, not yet defined at this step
+
+// Dropbar spans the viewport, so it does not need the drop's own inset.
+$navbar-dropdown-dropbar-viewport-margin: 0;
+
+// Mobile menu trigger.
+$navbar-toggle-color: map.get($sd-neutral, 100); // #28272a
+$navbar-toggle-hover-color: map.get($sd-primary, 60); // #543cdd
+
+
+// 8. Offcanvas
+// =============================================================================
+//
+// The mobile drawer behind uk-navbar-toggle. $offcanvas-bar-background inherits
+// $global-secondary-background (Primary/80 #2e1b98) and UIkit's theme sets
+// $offcanvas-bar-color-mode: light, so the bar is already on-brand — only the
+// width needs setting.
+
+$offcanvas-bar-width: 300px;
+$offcanvas-bar-width-s: 360px;

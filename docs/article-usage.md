@@ -9,7 +9,7 @@ The Article component creates semantic article content using UI Kit's article st
 The article component expects an existing `article` content type in Contentful. If it doesn't exist, you can create it using the migration:
 
 ```bash
-npx contentful-migration --space-id YOUR_SPACE_ID --access-token YOUR_ACCESS_TOKEN contentful-migrations/01_article.js
+npm run migrate -- 03
 ```
 
 ## Features

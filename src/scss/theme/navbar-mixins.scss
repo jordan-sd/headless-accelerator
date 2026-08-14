@@ -10,9 +10,12 @@
 // Lato 700 14/18 in Neutral/100, 24px apart, on an 80px white bar.
 //
 // The Figma header's second tier (the #2e1b98 top bar with contact info, promo
-// text, search and cart) is not expressible through UIkit variables. It needs
-// markup changes in netlify/edge-functions/index.js and is deliberately out of
-// scope here.
+// text, search and cart) is not expressible through UIkit variables and still
+// needs markup work in netlify/edge-functions/index.js.
+//
+// Selectors for the layouts that edge function does emit — centered logo,
+// multi-column dropdowns, the off-canvas drawer — live in
+// components/_navbar.scss, since they are additions rather than hooks.
 //
 // =============================================================================
 
@@ -24,4 +27,10 @@
 
     // -- Sleep Doctor
     font-weight: $sd-font-weight-bold;
+}
+
+// UIkit ships this hook empty, so there is nothing to re-declare. Without it a
+// dropbar has no separation from the page below it.
+@mixin hook-navbar-dropdown-dropbar() {
+    box-shadow: $navbar-dropdown-box-shadow;
 }

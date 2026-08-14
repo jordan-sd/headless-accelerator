@@ -54,9 +54,18 @@ Creates optimized production bundle using webpack.
 
 ### Contentful Migrations
 ```bash
-npx contentful-migration --space-id YOUR_SPACE_ID --access-token YOUR_ACCESS_TOKEN contentful-migrations/[migration-file].js
+npm run migrate                 # every migration in numerical order (new space)
+npm run migrate -- 25 26        # only these, by number or filename
+npm run migrate -- --list       # print the plan without applying anything
 ```
-Run migrations in numerical order to create/update Contentful content types.
+Creates/updates Contentful content types from `/contentful-migrations`. Reads
+`CONTENTFUL_SPACE`, `CONTENTFUL_ENVIRONMENT` and `CONTENTFUL_MANAGEMENT_TOKEN`
+(a Content Management API token — not the read-only `CONTENTFUL_TOKEN`) from
+`.env`.
+
+contentful-migration does not track what a space has already applied, so
+re-running an applied migration fails on the first duplicate field. Run the full
+set only against a new space.
 
 ### Linting
 ```bash

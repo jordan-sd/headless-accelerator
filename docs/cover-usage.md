@@ -9,7 +9,7 @@ The Cover component creates full-coverage media containers using UI Kit's cover 
 The cover component expects an existing `cover` content type in Contentful. If it doesn't exist, you can create it using the migration:
 
 ```bash
-npx contentful-migration --space-id YOUR_SPACE_ID --access-token YOUR_ACCESS_TOKEN contentful-migrations/03_cover.js
+npm run migrate -- 05
 ```
 
 ## Features

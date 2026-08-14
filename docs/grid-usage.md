@@ -16,16 +16,11 @@ The Grid component creates responsive grid layouts using UI Kit's grid system. I
 
 ### Migration
 
-Run the migration to create the Grid content type:
+Run the migrations to create the Tile and Grid content types. `16` creates
+`grid` and then adds it to `tile` as a child component, so `15` must run first:
 
 ```bash
-npx contentful-migration --space-id YOUR_SPACE_ID --access-token YOUR_ACCESS_TOKEN contentful-migrations/15_grid.js
-```
-
-Update sections to support Grid components:
-
-```bash
-npx contentful-migration --space-id YOUR_SPACE_ID --access-token YOUR_ACCESS_TOKEN contentful-migrations/16_update_section_components.js
+npm run migrate -- 15 16
 ```
 
 ### Content Type Fields
