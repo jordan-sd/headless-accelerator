@@ -220,7 +220,7 @@ function renderOffcanvasNav (primaryItems, secondaryItems) {
 function renderLogo (settings) {
   const title = escapeHtml(settings.title || 'Logo')
   return `<a class="uk-navbar-item uk-logo" href="/" aria-label="Back to Home">
-            <img src="/assets/images/logo.svg" alt="${title}" class="logo-image" width="160" height="36" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <img src="/assets/images/logo.svg" alt="${title}" class="logo-image" width="150" height="36" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
             <span class="logo-text" style="display: none;">${title}</span>
           </a>`
 }
