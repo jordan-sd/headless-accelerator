@@ -1,0 +1,199 @@
+// =============================================================================
+// Layout
+// =============================================================================
+//
+// Container, spacing scale, section shell and grid.
+//
+// Where these numbers come from
+// -----------------------------
+// Figma publishes no spacing or layout variables — only fill, text and effect
+// styles, which is why theme/_tokens.scss has no spacing map. So these values
+// were measured off the section frames in the Page Section Library instead, and
+// live here rather than in the tokens file, which mirrors published styles only.
+//
+// Measured on the 1440px desktop and 393px mobile frames:
+//
+//   Text / Content         desktop pad [60, 240], gap 40   mobile pad [40, 16], gap 32
+//   Text / List            desktop pad [80, 240], gap 60
+//   Text / Header+Subhead   desktop pad [80,   -], gap 60
+//   Media / Multicolumn    desktop pad [80, 240], gap 60
+//   Trust / Reviews        desktop pad [80,   -], gap 30-60   (full bleed)
+//   Promotion / CTA Banner desktop pad [40,   -], gap 40      (full bleed)
+//
+// The 240px horizontal gutter is consistent wherever a section is contained:
+// 1440 - (240 x 2) = 960px of content. That is the container. Vertical padding
+// is deliberately *not* a single value — it varies by section, which is why
+// `section` takes it as an argument instead of baking one in.
+//
+// =============================================================================
+
+@use "sass:list";
+@use "sass:map";
+@use "type" as type;
+
+// 960px of content, with a 16px minimum gutter so the container also describes
+// the 393px mobile frame (393 - 32 = 361, which is what Figma draws).
+$container-width: 960px;
+$container-gutter: 16px;
+
+// The distinct spacing values used across the section library. Numeric keys, so
+// `space(60)` reads as the 60px Figma actually specifies — a t-shirt scale would
+// just add a layer of translation over measurements.
+$space: (
+    4: 4px,
+    8: 8px,
+    12: 12px,
+    16: 16px,
+    20: 20px,
+    24: 24px,
+    30: 30px,
+    32: 32px,
+    40: 40px,
+    60: 60px,
+    80: 80px,
+    100: 100px,
+);
+
+@function space($step) {
+    $value: map.get($space, $step);
+
+    @if $value == null {
+        @error "No spacing step '#{$step}'. Available: #{map.keys($space)}.";
+    }
+
+    @return $value;
+}
+
+// -- Container
+//
+// Width plus padding, not width alone: with border-box sizing the padding is
+// inside the max-width, so content lands on exactly $container-width at wide
+// viewports and the gutter never collapses at narrow ones.
+@mixin container {
+    width: 100%;
+    max-width: $container-width + ($container-gutter * 2);
+    margin-inline: auto;
+    padding-inline: $container-gutter;
+}
+
+// -- Section
+//
+// $block is the vertical padding, and it is required: every section in the Figma
+// library specifies its own, so a default here would only ever be wrong quietly.
+// Pass a single step for symmetric padding or two for top and bottom.
+@mixin section($block...) {
+    @if list.length($block) == 1 {
+        padding-block: space(list.nth($block, 1));
+    } @else if list.length($block) == 2 {
+        padding-block: space(list.nth($block, 1)) space(list.nth($block, 2));
+    } @else {
+        @error "section() takes one or two spacing steps, got #{list.length($block)}.";
+    }
+}
+
+// -- Grid
+//
+// Equal columns that collapse to one on mobile, which is what every multi-column
+// section in the library does. $min lets a grid reflow at its own content's
+// breaking point rather than a global one.
+@mixin grid($columns, $gap: 60, $min: 260px) {
+    display: grid;
+    gap: space($gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(#{$min}, 100%), 1fr));
+
+    @supports not (width: min(1px, 1px)) {
+        grid-template-columns: repeat(#{$columns}, 1fr);
+    }
+}
+
+// -- Stack: vertical rhythm between a section's own children
+@mixin stack($gap) {
+    display: flex;
+    flex-direction: column;
+    gap: space($gap);
+}
+
+// A single reusable container class, since every section needs one and the edge
+// function renders the markup.
+.sd-container {
+    @include container;
+}
+
+.sd-container--full {
+    max-width: none;
+    padding-inline: 0;
+}
+
+// -- Rich text flow
+//
+// Element margins are zeroed in foundation/_reset.scss, so flowing content needs
+// its rhythm putting back. It goes here rather than on the elements themselves
+// because sections lay out with flex and grid `gap`, and global element margins
+// would compound with it — the classic "why is there 56px between these" bug.
+//
+// So spacing is opt-in: wrap any Contentful RichText field's rendered output in
+// this class and nothing else has to think about it.
+//
+//   <div class="sd-rich-text">{{ documentToHtmlString(field) }}</div>
+//
+// Adjacent-sibling rules only, so the first block never gets a top margin it
+// does not need. Four cases, deliberately ordered by increasing specificity.
+$headings: "h1, h2, h3, h4, h5, h6";
+
+// 1. Default rhythm between any two blocks.
+.sd-rich-text > * + * {
+    margin-block-start: space(16);
+}
+
+// 2. A heading following body content needs room above it.
+.sd-rich-text > * + :is(#{$headings}) {
+    margin-block-start: space(32);
+}
+
+// 3. Content directly after a heading sits tight, so the heading reads as
+//    belonging to the text below rather than floating between two blocks.
+.sd-rich-text > :is(#{$headings}) + * {
+    margin-block-start: space(12);
+}
+
+// 4. Two headings in a row are a title/subtitle pair, so tighter still.
+//
+//    Rules 2 and 3 both match this case at identical specificity, which left the
+//    outcome to whichever was declared last — the right result for the wrong
+//    reason, and one a later reorder would silently break. This rule carries two
+//    compound selectors, so it wins on specificity instead of position.
+.sd-rich-text > :is(#{$headings}) + :is(#{$headings}) {
+    margin-block-start: space(8);
+}
+
+// Lists are styled here rather than in the reset, so structural lists elsewhere
+// on the page keep the browser's neutral box. Figma gives list copy tighter
+// leading than body copy, which is the list scale.
+.sd-rich-text :is(ul, ol) {
+    padding-left: 1.25em;
+}
+
+.sd-rich-text li {
+    @include type.list-text("large");
+}
+
+.sd-rich-text li + li {
+    margin-top: space(8);
+}
+
+// Skip link — hidden until focused. Every page renders one before the header.
+.sd-skip-link {
+    background-color: var(--sd-neutral-10);
+    border-radius: var(--sd-radius-field);
+    color: var(--sd-primary-70);
+    left: space(16);
+    padding: space(12) space(20);
+    position: absolute;
+    top: space(16);
+    transform: translateY(-200%);
+    z-index: 100;
+}
+
+.sd-skip-link:focus {
+    transform: translateY(0);
+}

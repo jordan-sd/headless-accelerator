@@ -9,8 +9,14 @@
 // (59 fill, 89 text, 27 effect styles). This file is the single source of
 // truth for brand values — nothing below it should hardcode a hex.
 //
-// This file emits no CSS. It only declares variables and maps consumed by
-// theme/variables.scss and global/css-vars.scss.
+// The first extraction covered only the Title and Paragraph text groups, 48 of
+// the 89 published text styles. The List and Label groups were added later
+// (Phase 1); Subtitle is derived rather than stored. Re-check with
+// `node scripts/figma.js styles` before assuming a group is present.
+//
+// This file emits no CSS. It only declares the variables and maps consumed by
+// global/css-vars.scss and, from Phase 1 onward, by scss/foundation and
+// scss/components.
 //
 // =============================================================================
 
@@ -104,7 +110,7 @@ $sd-palettes: (
 // 2. Gradients
 // =============================================================================
 //
-// UIkit has no gradient variables — these surface as custom properties only.
+// Gradients surface as custom properties only; nothing consumes them as Sass.
 
 $sd-gradients: (
     1: linear-gradient(90deg, #543cdd 0%, #d35592 50%, #e87e27 100%),
@@ -171,6 +177,54 @@ $sd-paragraph-scale: (
     "small": (14px, 22px, 12px, 20px),
     "xsmall": (12px, 20px, 12px, 20px),
 );
+
+// List scale — Lato, same 4-tuple shape as above. Figma publishes it as
+// Desktop/List and Mobile/List: tighter leading than the paragraph scale at the
+// same sizes. Despite the name it is the general interface-text scale — form
+// field labels, input text, placeholders and error copy all use it, so check
+// components/_fields.scss before changing a step. Figma publishes no mobile step
+// below 12/16, so xsmall reuses its desktop pair.
+$sd-list-scale: (
+    "large": (18px, 22px, 16px, 20px),
+    "medium": (16px, 20px, 14px, 18px),
+    "small": (14px, 18px, 12px, 16px),
+    "xsmall": (12px, 16px, 12px, 16px),
+);
+
+// Label — Lato 700, uppercase, identical on both viewports, so these are plain
+// (size, line-height) pairs rather than 4-tuples.
+//
+// Figma's Desktop/Label group holds five styles. Three of them are the button
+// labels, which are the paragraph scale at weight 700 (large 18/26, medium
+// 16/24, small 14/22) and so need no entry of their own — see
+// components/_buttons.scss. The two below carry sizes nothing else uses.
+$sd-tag-type: (11px, 16px);
+$sd-badge-type: (11px, 12px);
+
+// Subtitle — Figma's Desktop/Subtitle and Mobile/Subtitle groups are the title
+// scale at weight 400. They introduce no sizes, so there is no map for them;
+// foundation/_type.scss exposes them through the `subtitle()` mixin.
+
+// Figma labels the desktop styles "Text styles for browser widths greater than
+// 1080px", so every scale above switches to its mobile pair at and below this
+// width. foundation/_type.scss is the only place that should read this.
+$sd-type-breakpoint: 1080px;
+
+
+// 4b. Off-ramp values
+// =============================================================================
+//
+// Colours the Figma file uses that no published style accounts for. They are
+// declared here, rather than inline in a component, so the drift is visible in
+// the one file that gets audited — but they are NOT part of the design system
+// and should disappear once the designer confirms the intended ramp step.
+//
+// $sd-divider  #e9ecf2  Global / Header "Divider" rule under the main nav, and
+//                       the Privacy / Terms / Disclaimers links in
+//                       Global / Footer. A cool grey-blue; the nearest published
+//                       step is Primary/20 (#ece9fb), close but not equal.
+//                       Raised with the designer — see docs/foundation-usage.md.
+$sd-divider: #e9ecf2;
 
 
 // 5. Shape and control geometry

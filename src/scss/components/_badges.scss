@@ -1,0 +1,57 @@
+// =============================================================================
+// Tags and badges
+// =============================================================================
+//
+// Figma: Tags (node 1733:1164).
+//
+// Both are small uppercase labels on a tinted field, and they differ only in
+// type: tag is 11/16, badge is 11/12 (see $sd-tag-type and $sd-badge-type). The
+// colour variants below are the published Tag set.
+//
+//   <span class="sd-tag sd-tag--blue">New</span>
+//   <span class="sd-badge sd-badge--green-solid">Save 20%</span>
+//
+// =============================================================================
+
+@use "sass:list";
+@use "../theme/tokens" as *;
+@use "../foundation/type" as type;
+
+// (background, label). Every colour is a 20-step tint behind an 80-step label,
+// except the discount variant, which is solid.
+$variants: (
+    "blue": ("primary-20", "primary-70"),
+    "orange": ("secondary-20", "secondary-80"),
+    "pink": ("tertiary-20", "tertiary-80"),
+    "green": ("accent-20", "accent-80"),
+    "green-solid": ("accent-70", "neutral-10"),
+);
+
+// Figma draws the tag 20px tall around 11/16 type, which 2px of padding-block
+// reproduces. Horizontal padding is not published for the tag itself, so 8px is
+// this project's choice — flagged rather than presented as a Figma value.
+@mixin chrome {
+    align-items: center;
+    border-radius: var(--sd-radius-tag);
+    display: inline-flex;
+    padding: 2px 8px;
+    white-space: nowrap;
+}
+
+.sd-tag {
+    @include chrome;
+    @include type.tag;
+}
+
+.sd-badge {
+    @include chrome;
+    @include type.badge;
+}
+
+@each $name, $pair in $variants {
+    .sd-tag--#{$name},
+    .sd-badge--#{$name} {
+        background-color: var(--sd-#{list.nth($pair, 1)});
+        color: var(--sd-#{list.nth($pair, 2)});
+    }
+}

@@ -1,0 +1,218 @@
+// =============================================================================
+// Form fields
+// =============================================================================
+//
+// Figma: Fields (node 1396:3667) and Radio, Checkbox, and Toggle (1379:3640).
+// Three field kinds — Text, Message (textarea), Dropdown (select) — across four
+// states: Default, Focus, Error, Disabled.
+//
+// Markup:
+//   <div class="sd-field">
+//     <div class="sd-field__label-row">
+//       <label class="sd-field__label" for="email">Email</label>
+//       <span class="sd-field__optional">Optional</span>
+//     </div>
+//     <input class="sd-field__control" id="email" type="email">
+//     <p class="sd-field__error">Error text should be concise and clear</p>
+//   </div>
+//
+// Error state: add `sd-field--error` to the wrapper *and* `aria-invalid="true"`
+// plus `aria-describedby` pointing at the error paragraph on the control. The
+// class styles it; the attributes are what a screen reader announces. Never one
+// without the other.
+//
+// Field text uses the list scale, not paragraph — Figma gives labels, inputs,
+// placeholders and error copy the tighter leading. See $sd-list-scale.
+//
+// =============================================================================
+
+@use "sass:map";
+@use "sass:string";
+@use "../theme/tokens" as *;
+@use "../foundation/type" as type;
+
+// Figma's Fields set has a Device axis, so the control is responsive:
+//
+//   Desktop  padding [16, 20], height 54   label 16/20  input 18/22
+//   Mobile   padding [12, 20], height 44   label 14/18  input 16/20
+//
+// Both heights fall out of padding-block plus the input's line-height, so no
+// height is declared anywhere.
+//
+// The border width is subtracted from padding-block because Figma and CSS
+// disagree about strokes: a Figma stroke is drawn inside the frame and does not
+// change its height, whereas a CSS border sits outside the padding box and adds
+// 2px to it. Declaring Figma's 16px verbatim produces a 56px control. Taking the
+// border off keeps 16 - 1 + 22 + 16 - 1 + 2 = 54 and 12 - 1 + 20 + 12 - 1 + 2 =
+// 44 exact, which is what lines a field up against a 54px button beside it, at
+// the cost of 1px of padding nobody can see.
+//
+// An inset box-shadow would preserve both numbers, but box-shadow is dropped in
+// forced-colors mode and the field would lose its visible edge, so a real border
+// is worth the 1px.
+$control-border-width: 1px;
+$control-pad-block-mobile: 12px;
+$control-pad-block-desktop: 16px;
+$control-pad-inline: 20px;
+
+.sd-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+// -- Label row
+//
+// Figma lays the label and the "Optional" marker out in a row with a 20px gap.
+.sd-field__label-row {
+    display: flex;
+    gap: 20px;
+}
+
+.sd-field__label {
+    color: var(--sd-neutral-100);
+    @include type.list-text("medium", $sd-font-weight-bold);
+}
+
+.sd-field__optional {
+    color: var(--sd-tertiary-70);
+    @include type.list-text("medium");
+}
+
+// -- Control
+//
+// One class for input, textarea and select, since Figma styles the three
+// identically apart from height and the select's indicator.
+.sd-field__control {
+    background-color: var(--sd-neutral-10);
+    border: $control-border-width solid var(--sd-neutral-40);
+    border-radius: var(--sd-radius-field);
+    color: var(--sd-neutral-100);
+    padding-block: $control-pad-block-mobile - $control-border-width;
+    padding-inline: $control-pad-inline;
+    transition: border-color 150ms ease, background-color 150ms ease;
+    width: 100%;
+    @include type.list-text("large");
+
+    @media #{type.$desktop-query} {
+        padding-block: $control-pad-block-desktop - $control-border-width;
+    }
+}
+
+.sd-field__control::placeholder {
+    color: var(--sd-neutral-60);
+    opacity: 1; // Firefox dims placeholders by default, which loses the token.
+}
+
+// Figma's Focus state is a primary border. The global :focus-visible ring in
+// foundation/_reset.scss would double up on it, so it is replaced rather than
+// added to — the border change plus the offset ring is too heavy together.
+.sd-field__control:focus-visible {
+    border-color: var(--sd-primary-60);
+    outline: 1px solid var(--sd-primary-60);
+    outline-offset: -2px;
+}
+
+// -- Textarea and select
+textarea.sd-field__control {
+    min-height: 120px;
+    resize: vertical;
+}
+
+// The chevron is an inline SVG rather than an asset file so it needs no request,
+// but a data URI cannot read a CSS custom property. So the colour is interpolated
+// from the token map at build time instead of being written out — this stays the
+// single source of truth, it just resolves earlier than the rest of the
+// stylesheet. The trade-off is that a runtime `customStyles` override of
+// --sd-neutral-100 will not reach the chevron.
+//
+// A `mask-image` would honour the custom property, but a <select> cannot carry a
+// pseudo-element to mask, and masking the element itself would take the text with
+// it. That needs a wrapper element, which is not worth the markup here.
+$chevron-color: map.get($sd-neutral, 100);
+// "#28272a" -> "%2328272a", since a data URI needs the # url-encoded.
+$chevron-encoded: "%23" + string.slice("#{$chevron-color}", 2);
+
+select.sd-field__control {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='#{$chevron-encoded}' stroke-width='2'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right $control-pad-inline center;
+    background-repeat: no-repeat;
+    padding-right: $control-pad-inline * 2 + 16px;
+}
+
+// -- Error
+.sd-field--error .sd-field__control,
+.sd-field__control[aria-invalid="true"] {
+    background-color: var(--sd-error-10);
+    border-color: var(--sd-error-70);
+}
+
+.sd-field__error {
+    color: var(--sd-error-70);
+    @include type.list-text("small");
+}
+
+// -- Disabled
+.sd-field__control[disabled] {
+    background-color: var(--sd-neutral-30);
+    border-color: var(--sd-neutral-50);
+    color: var(--sd-neutral-60);
+    cursor: not-allowed;
+}
+
+.sd-field__control[disabled]::placeholder {
+    color: var(--sd-neutral-60);
+}
+
+// -- Choice controls
+//
+// Radio, checkbox and toggle share the label treatment; Figma draws them at 20px
+// beside list/medium text. The native controls are kept and recoloured with
+// accent-color rather than replaced with pseudo-element art, so keyboard
+// behaviour, indeterminate state and platform semantics all still work.
+.sd-choice {
+    align-items: center;
+    display: flex;
+    gap: 12px;
+}
+
+.sd-choice__control {
+    accent-color: var(--sd-primary-60);
+    flex-shrink: 0;
+    height: 20px;
+    margin: 0;
+    width: 20px;
+}
+
+.sd-choice__label {
+    color: var(--sd-neutral-100);
+    @include type.list-text("medium");
+}
+
+.sd-choice__control[disabled] + .sd-choice__label {
+    color: var(--sd-neutral-60);
+}
+
+// Choice controls are almost always a stacked group, and 20px controls sitting
+// flush against each other are hard to hit and harder to scan.
+.sd-choice + .sd-choice {
+    margin-top: 12px;
+}
+
+// -- Fieldset
+//
+// A group of choice controls needs a <fieldset>/<legend> for its accessible
+// name; the browser's default border and padding are removed, not the element.
+.sd-fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.sd-fieldset__legend {
+    color: var(--sd-neutral-100);
+    margin-bottom: 8px;
+    padding: 0;
+    @include type.list-text("medium", $sd-font-weight-bold);
+}

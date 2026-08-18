@@ -1,0 +1,276 @@
+// =============================================================================
+// Header
+// =============================================================================
+//
+// Figma: Global / Header (2186:2905). Two rows — a brand-coloured top bar and
+// the white main nav — with a 1px rule beneath.
+//
+// The desktop/mobile switch reuses the type breakpoint. One breakpoint in the
+// system means the nav never collapses on a different line to the type.
+//
+// =============================================================================
+
+@use "../theme/tokens" as *;
+@use "../foundation/type" as type;
+@use "../foundation/layout" as layout;
+
+// Figma gutters the header at 40px, wider than the 960px content container —
+// the header spans the viewport, it is not page content.
+$gutter-desktop: 40px;
+$gutter-mobile: 24px;
+
+.sd-header {
+    position: relative;
+    z-index: 10;
+}
+
+// -- Top bar
+.sd-header__top-bar {
+    background-color: var(--sd-primary-80);
+    padding-block: 9px;
+}
+
+.sd-header__top-bar-inner {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: layout.space(20);
+    justify-content: space-between;
+    padding-inline: $gutter-mobile;
+
+    @media #{type.$desktop-query} {
+        padding-inline: $gutter-desktop;
+    }
+}
+
+.sd-header__support {
+    color: var(--sd-neutral-20);
+    text-decoration: none;
+    @include type.list-text("small");
+}
+
+.sd-header__promo {
+    color: var(--sd-secondary-30);
+    @include type.list-text("medium", $sd-font-weight-bold);
+}
+
+// -- Main row
+.sd-header__main {
+    background-color: var(--sd-neutral-10);
+    border-bottom: 1px solid var(--sd-divider);
+}
+
+.sd-header__main-inner {
+    align-items: center;
+    display: flex;
+    gap: layout.space(24);
+    justify-content: space-between;
+    padding-block: layout.space(16);
+    padding-inline: $gutter-mobile;
+
+    @media #{type.$desktop-query} {
+        padding-block: 30px;
+        padding-inline: $gutter-desktop;
+    }
+}
+
+.sd-header__logo img {
+    height: 36px;
+    width: auto;
+}
+
+// -- Nav
+//
+// Hidden below the breakpoint, where the off-canvas panel takes over. `display`
+// rather than visibility so the links are not reachable by keyboard while
+// off-screen.
+.sd-header__nav {
+    display: none;
+
+    @media #{type.$desktop-query} {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: layout.space(24);
+    }
+}
+
+.sd-nav__list {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: layout.space(24);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.sd-nav__item {
+    position: relative;
+}
+
+.sd-nav__link {
+    background: none;
+    border: 0;
+    color: var(--sd-neutral-100);
+    padding: 0;
+    text-decoration: none;
+    white-space: nowrap;
+    @include type.list-text("small", $sd-font-weight-bold);
+}
+
+.sd-nav__link:hover {
+    color: var(--sd-primary-70);
+}
+
+.sd-nav__link--highlight {
+    color: var(--sd-tertiary-70);
+}
+
+// -- Dropdown
+//
+// `hidden` is removed by script when it opens; the attribute is the state, and
+// the rule below only styles what an open panel looks like.
+.sd-nav__panel {
+    background-color: var(--sd-neutral-10);
+    border-radius: var(--sd-radius-field);
+    box-shadow: var(--sd-shadow-neutral-medium-30);
+    left: 0;
+    list-style: none;
+    margin: 0;
+    min-width: 220px;
+    padding: layout.space(16);
+    position: absolute;
+    top: calc(100% + #{layout.space(12)});
+    z-index: 20;
+}
+
+.sd-nav__panel[hidden] {
+    display: none;
+}
+
+.sd-nav__panel > li + li {
+    margin-top: layout.space(12);
+}
+
+.sd-nav__sublink {
+    color: var(--sd-neutral-100);
+    text-decoration: none;
+    @include type.list-text("small");
+}
+
+.sd-nav__sublink:hover {
+    color: var(--sd-primary-70);
+}
+
+// -- Mobile toggle
+.sd-header__toggle {
+    background: none;
+    border: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: layout.space(8);
+
+    @media #{type.$desktop-query} {
+        display: none;
+    }
+}
+
+.sd-header__toggle-bar {
+    background-color: var(--sd-neutral-100);
+    border-radius: 2px;
+    display: block;
+    height: 2px;
+    width: 24px;
+}
+
+// -- Off-canvas
+//
+// `hidden` on the container is the closed state, so with no JavaScript the panel
+// is simply never shown and the nav links remain in the DOM for crawlers.
+.sd-offcanvas[hidden] {
+    display: none;
+}
+
+.sd-offcanvas {
+    // The scrim behind the panel. Figma publishes no overlay colour and none of
+    // the ramps is a neutral black, so this is a local decision rather than a
+    // token — recorded alongside the other deviations in docs/foundation-usage.md.
+    background-color: rgba(0, 0, 0, 0.5);
+    inset: 0;
+    position: fixed;
+    z-index: 100;
+
+    @media #{type.$desktop-query} {
+        display: none;
+    }
+}
+
+.sd-offcanvas__panel {
+    background-color: var(--sd-neutral-10);
+    height: 100%;
+    max-width: 320px;
+    overflow-y: auto;
+    padding: layout.space(24);
+    width: 85%;
+}
+
+.sd-offcanvas__close {
+    background: none;
+    border: 0;
+    color: var(--sd-neutral-100);
+    font-size: 32px;
+    line-height: 1;
+    margin-bottom: layout.space(16);
+    padding: layout.space(8);
+}
+
+.sd-offcanvas__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.sd-offcanvas__list--depth-1,
+.sd-offcanvas__list--depth-2 {
+    border-left: 1px solid var(--sd-divider);
+    margin-left: layout.space(8);
+    padding-left: layout.space(16);
+}
+
+.sd-offcanvas__item + .sd-offcanvas__item {
+    margin-top: layout.space(4);
+}
+
+.sd-offcanvas__link {
+    background: none;
+    border: 0;
+    color: var(--sd-neutral-100);
+    display: block;
+    // padding-inline is stated because a <button> carries the browser's own
+    // horizontal padding and the disclosure triggers would otherwise sit 6px
+    // in from the links beside them.
+    padding-block: layout.space(12);
+    padding-inline: 0;
+    text-align: left;
+    text-decoration: none;
+    width: 100%;
+    @include type.list-text("large", $sd-font-weight-bold);
+}
+
+.sd-offcanvas__link:hover {
+    color: var(--sd-primary-70);
+}
+
+// The same editor-set `highlight` cssClass that tints an item in the desktop
+// nav. Without this rule the modifier class was rendered and did nothing.
+.sd-offcanvas__link--highlight {
+    color: var(--sd-tertiary-70);
+}
+
+// Collapsed state is driven by the button's own ARIA state, so the attribute and
+// the appearance can never disagree.
+.sd-offcanvas__trigger[aria-expanded="false"] + .sd-offcanvas__list {
+    display: none;
+}

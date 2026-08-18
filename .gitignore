@@ -19,3 +19,8 @@ public/workbox-*.js
 
 #examples folder
 examples
+
+# Figma API response cache (scripts/figma.js)
+.figma-cache
+
+preview.html

@@ -1,0 +1,50 @@
+// =============================================================================
+// Text / Content
+// =============================================================================
+//
+// Figma: Text / Content (2465:11498). Heading over body copy, in two sizes.
+//
+// Reference implementation — the shape a Phase 3 section partial takes. One
+// class prefix, flat specificity, every value from a token or the layout scale.
+//
+// =============================================================================
+
+@use "../theme/tokens" as *;
+@use "../foundation/type" as type;
+@use "../foundation/layout" as layout;
+
+.sd-text-content {
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(16);
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(24);
+    }
+}
+
+.sd-text-content__heading {
+    color: var(--sd-neutral-100);
+}
+
+// Figma renders the lead-in phrase in the brand colour and the remainder in the
+// body ink, as two runs of one heading.
+.sd-text-content__highlight {
+    color: var(--sd-section-accent);
+}
+
+.sd-text-content--large .sd-text-content__heading {
+    @include type.title("medium");
+}
+
+.sd-text-content--large .sd-text-content__body {
+    @include type.paragraph("large");
+}
+
+.sd-text-content--small .sd-text-content__heading {
+    @include type.title("small");
+}
+
+.sd-text-content--small .sd-text-content__body {
+    @include type.paragraph("medium");
+}

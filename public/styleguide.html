@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sleep Doctor — Foundation styleguide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=PT+Serif:wght@700&display=swap">
+  <!--
+    Phase 1 foundation styleguide.
+
+    Deliberately uses only what the foundation actually exposes: semantic
+    elements styled by foundation/_reset.scss (which is what Contentful rich
+    text renders as) and the real component classes. Nothing here is styled by
+    a class invented for the demo, so what you see is the public API.
+
+    Styles arrive through the webpack bundle, same as production — style-loader
+    injects them, there is no standalone CSS file. Run `npm run build` first.
+  -->
+  <style>
+    /* Layout for the page itself, not part of the design system. */
+    .demo-section { border-top: 1px solid var(--sd-neutral-40); padding-block: 40px; }
+    .demo-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-bottom: 16px; }
+    .demo-grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .demo-label { color: var(--sd-neutral-60); font: 700 11px/16px Lato, sans-serif; text-transform: uppercase; margin-bottom: 8px; }
+    .demo-dark { background: var(--sd-primary-80); padding: 24px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <a class="sd-skip-link" href="#main">Skip to content</a>
+
+  <main id="main" class="sd-container">
+    <section class="demo-section" style="border-top: 0;">
+      <h1>Foundation styleguide</h1>
+      <p>Every value below comes from <code>theme/_tokens.scss</code>. Resize past
+        1080px to see the responsive scales switch.</p>
+    </section>
+
+    <!-- ================= Type ================= -->
+    <section class="demo-section">
+      <p class="demo-label">Headings and flowing content — wrapped in <code>.sd-rich-text</code>,
+        which is how Contentful RichText renders</p>
+      <div class="sd-rich-text">
+      <h1>Heading level 1</h1>
+      <h2>Heading level 2</h2>
+      <h3>Heading level 3</h3>
+      <h4>Heading level 4</h4>
+      <h5>Heading level 5</h5>
+      <h6>Heading level 6</h6>
+
+      <p class="demo-label">Body copy</p>
+      <p>Paragraph text at the medium step. <strong>Bold copy</strong> uses weight
+        700, and <a href="#main">links</a> take the primary ramp.</p>
+
+      <p class="demo-label">Lists — tighter leading than body copy</p>
+      <ul>
+        <li>Unordered list item</li>
+        <li>A second item, to show the spacing between them</li>
+      </ul>
+      <ol>
+        <li>Ordered list item</li>
+        <li>A second item</li>
+      </ol>
+
+      <p class="demo-label">Blockquote, rule and table</p>
+      <blockquote><p>A pull quote, bordered with the primary ramp.</p></blockquote>
+      <hr>
+      <table>
+        <thead><tr><th>Column</th><th>Column</th></tr></thead>
+        <tbody><tr><td>Cell</td><td>Cell</td></tr><tr><td>Cell</td><td>Cell</td></tr></tbody>
+      </table>
+      </div>
+    </section>
+
+    <!-- ================= Buttons ================= -->
+    <section class="demo-section">
+      <h2>Buttons</h2>
+      <p>Five colours, three sizes, wide and narrow, with and without icons.
+        Hover and press to check the state ramps.</p>
+
+      <p class="demo-label" style="margin-top:24px">Colours — large, wide</p>
+      <div class="demo-row">
+        <a class="sd-button sd-button--large sd-button--blue" href="#main">Blue</a>
+        <a class="sd-button sd-button--large sd-button--green" href="#main">Green</a>
+        <a class="sd-button sd-button--large sd-button--light-blue" href="#main">Light Blue</a>
+      </div>
+      <div class="demo-row">
+        <a class="sd-button sd-button--large sd-button--orange" href="#main">Orange</a>
+        <a class="sd-button sd-button--large sd-button--white" href="#main">White</a>
+        <button class="sd-button sd-button--large sd-button--blue" disabled>Disabled</button>
+      </div>
+
+      <p class="demo-label" style="margin-top:24px">Sizes — narrow, so they fit side by side</p>
+      <div class="demo-row">
+        <a class="sd-button sd-button--large sd-button--narrow sd-button--blue" href="#main">Large</a>
+        <a class="sd-button sd-button--medium sd-button--narrow sd-button--blue" href="#main">Medium</a>
+        <a class="sd-button sd-button--small sd-button--narrow sd-button--blue" href="#main">Small</a>
+      </div>
+
+      <p class="demo-label" style="margin-top:24px">Icons — padding pulls in on the icon side</p>
+      <div class="demo-row">
+        <a class="sd-button sd-button--medium sd-button--narrow sd-button--blue sd-button--icon-left" href="#main">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 4L6 8l4 4"/></svg>
+          Previous
+        </a>
+        <a class="sd-button sd-button--medium sd-button--narrow sd-button--blue sd-button--icon-right" href="#main">
+          Next
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4l4 4-4 4"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <!-- ================= Fields ================= -->
+    <section class="demo-section">
+      <h2>Form fields</h2>
+      <p>Control height is 54px above 1080px and 44px below it, from padding plus
+        line-height rather than a declared height.</p>
+
+      <div class="demo-grid" style="margin-top:24px">
+        <div class="sd-field">
+          <div class="sd-field__label-row">
+            <label class="sd-field__label" for="f-default">Label</label>
+            <span class="sd-field__optional">Optional</span>
+          </div>
+          <input class="sd-field__control" id="f-default" type="text" placeholder="Sample Text">
+        </div>
+
+        <div class="sd-field sd-field--error">
+          <div class="sd-field__label-row">
+            <label class="sd-field__label" for="f-error">Label</label>
+          </div>
+          <input class="sd-field__control" id="f-error" type="text" value="Invalid value"
+                 aria-invalid="true" aria-describedby="f-error-msg">
+          <p class="sd-field__error" id="f-error-msg">Error text should be concise and clear</p>
+        </div>
+
+        <div class="sd-field">
+          <div class="sd-field__label-row">
+            <label class="sd-field__label" for="f-disabled">Label</label>
+          </div>
+          <input class="sd-field__control" id="f-disabled" type="text" placeholder="Sample Text" disabled>
+        </div>
+
+        <div class="sd-field">
+          <div class="sd-field__label-row">
+            <label class="sd-field__label" for="f-select">Dropdown</label>
+          </div>
+          <select class="sd-field__control" id="f-select">
+            <option>Choose an option</option>
+            <option>Another option</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sd-field" style="margin-top:24px">
+        <div class="sd-field__label-row">
+          <label class="sd-field__label" for="f-message">Message</label>
+        </div>
+        <textarea class="sd-field__control" id="f-message" placeholder="Sample Text"></textarea>
+      </div>
+
+      <fieldset class="sd-fieldset" style="margin-top:24px">
+        <legend class="sd-fieldset__legend">Choice controls</legend>
+        <div class="sd-choice">
+          <input class="sd-choice__control" id="c-1" type="checkbox" checked>
+          <label class="sd-choice__label" for="c-1">Checkbox, checked</label>
+        </div>
+        <div class="sd-choice">
+          <input class="sd-choice__control" id="c-2" type="radio" name="r" checked>
+          <label class="sd-choice__label" for="c-2">Radio, selected</label>
+        </div>
+        <div class="sd-choice">
+          <input class="sd-choice__control" id="c-3" type="checkbox" disabled>
+          <label class="sd-choice__label" for="c-3">Checkbox, disabled</label>
+        </div>
+      </fieldset>
+    </section>
+
+    <!-- ================= Tags and badges ================= -->
+    <section class="demo-section">
+      <h2>Tags and badges</h2>
+      <p class="demo-label" style="margin-top:24px">Tags — 11/16</p>
+      <div class="demo-row">
+        <span class="sd-tag sd-tag--blue">Blue</span>
+        <span class="sd-tag sd-tag--orange">Orange</span>
+        <span class="sd-tag sd-tag--pink">Pink</span>
+        <span class="sd-tag sd-tag--green">Green</span>
+        <span class="sd-tag sd-tag--green-solid">Save 20%</span>
+      </div>
+      <p class="demo-label" style="margin-top:24px">Badges — 11/12, tighter</p>
+      <div class="demo-row">
+        <span class="sd-badge sd-badge--blue">Blue</span>
+        <span class="sd-badge sd-badge--green-solid">New</span>
+      </div>
+    </section>
+
+    <!-- ================= Shadows and gradients ================= -->
+    <section class="demo-section">
+      <h2>Shadows and gradients</h2>
+      <p class="demo-label" style="margin-top:24px">Shadow matrix — neutral / primary / secondary at depth 30</p>
+      <div class="demo-row">
+        <div style="width:120px;height:64px;border-radius:8px;background:var(--sd-neutral-10);box-shadow:var(--sd-shadow-neutral-medium-30)"></div>
+        <div style="width:120px;height:64px;border-radius:8px;background:var(--sd-neutral-10);box-shadow:var(--sd-shadow-primary-medium-30)"></div>
+        <div style="width:120px;height:64px;border-radius:8px;background:var(--sd-neutral-10);box-shadow:var(--sd-shadow-secondary-medium-30)"></div>
+      </div>
+      <p class="demo-label" style="margin-top:24px">Gradients 1–6</p>
+      <div class="demo-row">
+        <div style="width:120px;height:40px;border-radius:8px;background:var(--sd-gradient-1)"></div>
+        <div style="width:120px;height:40px;border-radius:8px;background:var(--sd-gradient-2)"></div>
+        <div style="width:120px;height:40px;border-radius:8px;background:var(--sd-gradient-3)"></div>
+        <div style="width:120px;height:40px;border-radius:8px;background:var(--sd-gradient-4)"></div>
+        <div style="width:120px;height:40px;border-radius:8px;background:var(--sd-gradient-5)"></div>
+        <div style="width:120px;height:40px;border-radius:8px;background:var(--sd-gradient-6)"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/theme-bundle.js"></script>
+</body>
+</html>

@@ -32,26 +32,13 @@ module.exports = function (migration) {
   ]).defaultValue({ 'en-US': 'Default' })
   section.createField('removeVerticalPadding').name('Remove Vertical Padding').type('Boolean').required(false).defaultValue({ 'en-US': false })
   section.createField('addContainer').name('Add Container').type('Boolean').required(false).defaultValue({ 'en-US': false })
+  // Phase 0 removed the eleven UIkit-primitive content types this field used to
+  // validate against. Phase 3 re-adds a linkContentType list naming the Figma
+  // section types (mediaHero, textAccordion, trustReviews, ...) as each one is
+  // migrated. Until then the field accepts any entry so that `npm run migrate`
+  // still applies cleanly to a fresh environment.
   section.createField('components').name('Components').type('Array').required(false).items({
     'type': 'Link',
-    'validations': [
-      {
-        'linkContentType': [
-          'accordion',
-          'article',
-          'card',
-          'collection',
-          'cover',
-          'customHtml',
-          'grid',
-          'imageHotspot',
-          'product',
-          'slider',
-          'slideshow',
-          'tile'
-        ]
-      }
-    ],
     'linkType': 'Entry'
   })
 }

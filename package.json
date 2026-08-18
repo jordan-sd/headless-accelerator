@@ -22,7 +22,6 @@
     "querystring-es3": "^0.2.1",
     "stream-browserify": "^3.0.0",
     "stream-http": "^3.2.0",
-    "uikit": "^3.25.16",
     "url": "^0.11.4",
     "util": "^0.12.5",
     "vm-browserify": "^1.1.2"
@@ -33,6 +32,7 @@
     "eslint": "^10.3.0",
     "globals": "^17.6.0",
     "graphql": "^16.14.0",
+    "mini-css-extract-plugin": "^2.10.2",
     "sass": "^1.99.0",
     "sass-loader": "^16.0.8",
     "style-loader": "^4.0.0",

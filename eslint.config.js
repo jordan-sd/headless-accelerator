@@ -9,6 +9,11 @@ export default [
       'public/**',
       'dist/**',
       '.netlify/**',
+      '.figma-cache/**',
+      // Workflow scripts run in the orchestrator's own async context, where a
+      // top-level `return` is how a workflow reports its result. ESLint parses
+      // them as ordinary modules and cannot know that.
+      '.claude/workflows/**',
       'webpack.config.js',
       'webpack.dev.config.js'
     ]
