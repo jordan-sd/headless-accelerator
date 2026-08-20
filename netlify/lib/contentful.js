@@ -35,7 +35,7 @@ export function buildPageQuery () {
               spacing
               width
               backgroundImage { url title description width height }
-              componentsCollection(limit: 25) {
+              componentsCollection(limit: 5) {
                 items {
                   __typename
                   ... on Entry { sys { id } }

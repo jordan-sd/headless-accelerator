@@ -15,6 +15,10 @@
 
 import './scss/site.scss'
 
+import initTrustTeamCarousel from './behaviours/trust-team.js'
+import initMediaMulticolumnRail from './behaviours/media-multicolumn.js'
+import initVideoFacade from './behaviours/media-video.js'
+
 // -- Registry
 
 const initialised = new WeakMap()
@@ -23,7 +27,11 @@ const BEHAVIOURS = {
   'offcanvas-toggle': initOffcanvasToggle,
   offcanvas: initOffcanvas,
   dropdown: initDropdown,
-  disclosure: initDisclosure
+  disclosure: initDisclosure,
+  'text-disclosure': initTextDisclosure,
+  'trust-team-carousel': initTrustTeamCarousel,
+  'media-multicolumn-carousel': initMediaMulticolumnRail,
+  'video-facade': initVideoFacade
 }
 
 // Idempotent: a behaviour is applied at most once per element, so re-enhancing
@@ -138,6 +146,70 @@ function initDisclosure (item) {
   trigger.addEventListener('click', () => {
     const open = trigger.getAttribute('aria-expanded') === 'true'
     trigger.setAttribute('aria-expanded', String(!open))
+  })
+}
+
+// -- Text / Disclosure
+//
+// One behaviour for both presentations of the Text / Disclosure section: the
+// stacked accordion, and the tab set that is a tab bar above 1080px and the
+// same stack of cards below it. The layout difference is entirely CSS, so there
+// is one script rather than two.
+//
+// The edge function renders every panel expanded, with aria-expanded="true" and
+// no `hidden`, because that is the state that reads correctly with no
+// JavaScript — all the copy present, in reading order. Collapsing to the first
+// item is the enhancement, which is why it happens here and not in the markup.
+
+function initTextDisclosure (root) {
+  const triggers = Array.from(root.querySelectorAll('[data-disclosure-trigger]'))
+  if (!triggers.length) return
+
+  const isTabs = root.dataset.presentation === 'tabs'
+
+  const setOpen = (trigger, open) => {
+    const panel = document.getElementById(trigger.getAttribute('aria-controls'))
+    trigger.setAttribute('aria-expanded', String(open))
+    if (panel) panel.hidden = !open
+    // The open class is what draws the active tab indicator, so it has to track
+    // aria-expanded rather than being set once.
+    trigger.closest('[data-disclosure-item]')?.classList.toggle('sd-text-disclosure__item--open', open)
+  }
+
+  // Single-open. Figma draws item 1 open in all four frames and no all-closed
+  // state, and the content model has no per-item flag — ordering is the control.
+  triggers.forEach((trigger, index) => setOpen(trigger, index === 0))
+
+  triggers.forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      const open = trigger.getAttribute('aria-expanded') === 'true'
+      // A tab never deselects itself; a tab set with no panel showing is not a
+      // state the design has. An accordion item does close on a second click,
+      // because a disclosure button that cannot be collapsed is a broken
+      // affordance whatever the file draws.
+      if (open && isTabs) return
+      triggers.forEach((other) => setOpen(other, other === trigger && !open))
+    })
+  })
+
+  // Arrow keys move focus between the triggers; both axes, because the same
+  // markup is a horizontal bar on one viewport and a vertical stack on the
+  // other. Focus only — activation stays on Enter and Space, so arrowing along
+  // a tab bar does not swap the panel out from under a screen reader.
+  const STEP = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
+
+  root.addEventListener('keydown', (event) => {
+    const index = triggers.indexOf(event.target)
+    if (index === -1) return
+
+    let next = null
+    if (event.key === 'Home') next = 0
+    else if (event.key === 'End') next = triggers.length - 1
+    else if (STEP[event.key]) next = (index + STEP[event.key] + triggers.length) % triggers.length
+
+    if (next === null) return
+    event.preventDefault()
+    triggers[next].focus()
   })
 }
 

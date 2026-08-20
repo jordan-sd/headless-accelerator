@@ -31,7 +31,7 @@ phased; know which phase you are in before you write anything.
 | 0 | Strip UIkit, delete the UIkit-shaped content model and components, add migration state tracking, build the Figma tooling and agent workflow | **Done** |
 | 1 | SCSS foundation — reset, type scale, layout, base components (buttons, fields, badges) from Figma | **Done** |
 | 2 | Flip rendering to full edge SSR: one nested GraphQL query, complete HTML from the edge, client JS for enhancement only | **Done** — migrations 27–29 pending application |
-| 3 | Build the ~30 Figma sections — content types, renderers, SCSS — in order: Text, Media, Trust/Promotion/Utility/Navigation, then Product | **In progress** — 2 of ~30 (Text / Content, Text / Header+Subhead) |
+| 3 | Build the ~30 Figma sections — content types, renderers, SCSS — in order: Text, Media, Trust/Promotion/Utility/Navigation, then Product | **In progress** — 12 section types built covering 14 Figma sections; 3 blocked on designer input; Product deferred. See "Phase 3 status" below |
 
 ### What Phase 0 removed, and why it matters
 
@@ -148,6 +148,68 @@ about half the non-Product library. This is a proof of concept; the plan is to
 upgrade the Contentful plan before building the rest, so pick the sections that
 prove the most and record what was skipped rather than trying to squeeze all of
 them in.
+
+### Phase 3 status — what was built, blocked and skipped
+
+The allocation the budget actually produced. **13 migrations are authored and
+pending; none have been applied.** After `npm run migrate` the space holds
+**21 of 25** types, leaving 4 free — 1 free once the three blocked sections land.
+
+| # | Content type | Figma section(s) it serves |
+|---|---|---|
+| 29 | `textContent` | Text / Content |
+| 30 | `textHeaderSubhead` | Text / Header+Subhead |
+| 31 | `mediaItem` | shared items: Tiles, Multicolumn, Team, List |
+| 32 | `reviewItem` | shared items: Reviews *(consumer blocked, see below)* |
+| 33 | `disclosureItem` | shared items: Tabs, Accordion |
+| 34 | `mediaTiles` | Media / Tiles |
+| 35 | `textDisclosure` | Text / Tabs **+** Text / Accordion |
+| 36 | `trustTeam` | Trust / Team |
+| 38 | `mediaMulticolumn` | Media / Multicolumn (8 variants from 4 fields) |
+| 39 | `mediaContentMedia` | Media / Content+Media |
+| 40 | `mediaVideo` | Media / Video **+** Trust / Video |
+| 41 | `textList` | Text / List |
+| 42 | `textComparison` | Text / Comparison |
+| 45 | `promotionCtaBanner` | Promotion / CTA Banner |
+| 46 | `navigationPageNav` | Navigation / Page Nav |
+
+Two merges each serve two Figma sections behind a presentation enum, because one
+type per section does not fit: `textDisclosure` (`Accordion` / `Tabs`) and
+`mediaVideo` (`Centered` / `Gallery` / `Testimonial`). Do not split them without
+a spare slot.
+
+**Needed no content type at all** — check this list before modelling anything
+that looks like a section:
+
+- **`Utility / Button`** is the button variant sheet (Large Wide 264x54, Medium
+  Wide 212x44, …), already built as `.sd-button` in Phase 1.
+- **`Promotion / Badge`** is a 179x24 chip — icon plus tagline in five colours —
+  near-covered by `.sd-tag`. It needs a leading-icon variant, not a type.
+- **`Utility / Back to top`** is a 40x40 floating chevron drawn over a product
+  listing backdrop. Client JS plus a `siteSettings` toggle. Not built.
+
+**Blocked on designer input. Migration numbers 37, 43 and 44 are reserved.**
+Each was stopped at the spec stage rather than guessed at, which is the workflow
+behaving correctly — see "Reading Figma".
+
+- **`mediaHero` (37)** — Media / Hero. The headline is 72/80 with no published
+  text style attached; `$sd-title-scale` tops out at `xxl` 60/68 and Figma
+  publishes nothing larger. The subhead is Lato weight 500 at 24/36; only 400 and
+  700 exist. *Is 72/80 an intended new step, or should this hero use `xxl`?*
+- **`trustReviews` (43)** — Trust / Reviews. A 12px card radius with no matching
+  token, a Lato 500 24/36 intro, and a "Verified buyer" label at 11/15 matching
+  no published style. Also see the shadow note in "Known drift".
+- **`trustFeaturedLogos` (44)** — Trust / Featured Logos. Lato 900 (Black) is not
+  in the system. Its mobile heading is 24/30 where `$sd-title-scale.large`
+  declares 32/38 — a step conflict, not a rounding question. And the mobile logo
+  row draws 826px of content in a clipping 393px frame, cutting one logo mid-word
+  and dropping two: marquee, scroller or wrap is unspecified, with no prototype
+  flow to say which.
+
+**Deferred deliberately:** `Utility / Form` (the most type-hungry section left —
+it wants a `formField` item type on top of its own) and
+`Navigation / Hero Navigation` (one variant; Page Nav proves the pattern more
+cheaply). Plus all 8 Product sections, per rule 1 above.
 
 **`migrationState` costs one of the 25.** If the last slot matters more than the
 tracking, move the applied record to a repo-committed JSON manifest keyed by
@@ -491,6 +553,100 @@ build succeeds.
 
 Things that are stale or unfinished, so nobody has to rediscover them:
 
+- **`npm run dev` is `webpack-dev-server` on port 9000, not `netlify dev`.** The
+  Commands section above says otherwise and is wrong. Run **`netlify dev`** to get
+  the edge function on 8888; it spawns `npm run dev` as its own child on 9000, so
+  a webpack server already holding 9000 makes `netlify dev` come up, report
+  "ready", then die on `EADDRINUSE` and shut down. Kill the stray first
+  (`kill $(lsof -ti:9000)`). Netlify CLI is installed via Homebrew, not npm.
+- **`.sd-section--dark`'s ink inversions are low-specificity defaults, and the
+  `:where()` that makes them so is load-bearing. Fixed; do not undo it.**
+  `components/_section.scss` writes them as
+  `:where(.sd-section--dark) :is(h1,…,h6)` and
+  `:where(.sd-section--dark) a:where(:not(.sd-button))`, both (0,0,1). That places
+  them above `foundation/_reset.scss`'s element defaults on source order and below
+  any section's own `.sd-x__title { … }` at (0,1,0).
+  Written plainly as `.sd-section--dark :is(…)` they weighed (0,1,1) and beat
+  every section partial, which produced a defect class that cost five sections to
+  find one at a time: a section would set `--sd-section-accent` on a light card
+  over the dark band and the custom property would be correct while the `color`
+  declaration reading it had already lost. The visible results were white-on-white
+  clinician names in `trustTeam`, white-on-white tile titles in
+  `mediaMulticolumn`'s Framed Cards, and a silently inert accent in
+  `textDisclosure` and `textList`.
+  The fix was verified by diffing computed colours across all 21 dark fixture
+  sections before and after: of 70 measured elements exactly two changed, both
+  activating a section's own accent that had been dead code
+  (`textDisclosure__title` and `trustTeam__name`, each `#ffffff` -> `#f3bf7e` at
+  7.28:1). Nothing regressed. The local `(0,2,0)` restatements added while
+  hunting the bug are now redundant but harmless, and were left in place as
+  explicit documentation of intent.
+  A section that wants the band's white ink still gets it by saying nothing. If a
+  section looks wrong on the dark band, fix the section — removing the `:where()`
+  is the trap, not the cure.
+- **The container-radius steps are extracted now, but the four values want a
+  designer's confirmation.** `_tokens.scss` section 5 adds
+  `$sd-radius-card-small` 12px, `-medium` 16px, `-large` 20px and `-xlarge` 24px,
+  emitted as `--sd-radius-card-*`, and all eight affected partials use them: no
+  raw radius pixel value and no local radius Sass variable remains in
+  `src/scss/sections/`. Before this, six partials used `--sd-radius-field` (8px)
+  as a stand-in and flagged it UNRESOLVED while three wrote raw local values, so
+  the library rendered two different wrong answers to the same missing token.
+  What is still open is not the code but the source: Figma publishes **no** radius
+  variables, so like the spacing scale these are measured off the section frames
+  rather than read from published styles — which is why the original extraction,
+  which read only published styles, missed them. The measured provenance of each
+  step is recorded in the token block. A designer should confirm that 12/16/20/24
+  are four intended steps rather than four incidental measurements.
+- **Font weights 500 and 900 appear in the Figma file** and do not exist in the
+  system (`$sd-font-weight-regular` 400, `$sd-font-weight-bold` 700 only). This
+  blocks `mediaHero` and `trustReviews` (Lato 500) and `trustFeaturedLogos`
+  (Lato 900). None of the nodes carrying them has a published text style attached,
+  so they are local overrides rather than a documented ramp.
+- **One Figma shadow style disagrees with `$sd-shadow-depths` depth 10, and it is
+  most likely drift in that one style. Accepted, not fixed.** Figma effect style
+  `759:88` is `0 4px 12px -4px rgba(33,19,109,0.12)` where the repo renders
+  `--sd-shadow-primary-light-10` as `0 6px 12px -4px`, and `figma-spec` suspected
+  a 2px y-offset error in the extraction — which would have affected every
+  `*-light-10` / `*-medium-10` / `*-dark-10` shadow. Evidence since then points
+  the other way: `Navigation / Page Nav`'s Pills bar draws
+  `0 6px 18px -2px rgba(57,56,61,0.12)`, whose y-offset **is** 6px, matching the
+  token. A second depth-10 style agreeing with the repo makes `759:88` an outlier
+  rather than the ramp being wrong. Still not conclusive — nobody has diffed all
+  27 shadow styles against the file — but the systemic reading is now the less
+  likely one, and the deviation is a known accepted difference rather than an open
+  risk. Worth a full shadow audit if anyone touches `_tokens.scss` section 6.
+- **Three contrast failures are inherited from the design source, not introduced
+  by the implementation.** All are reproduced faithfully and flagged in code, and
+  none should be "fixed" by snapping to a different token: Text / List's number
+  pill is `--sd-secondary-50` on `--sd-secondary-20` at **1.97:1**; Gradient 1's
+  warm end measures **2.82:1** on white and **2.67:1** on Figma's own `#fef8ee`
+  band, under the 3:1 large-text floor; Media / Content+Media's card check disc
+  separates from its panel at **1.19:1** whichever way round the two ramp steps
+  go. They need a designer, not a developer.
+- **The global `:focus-visible` ring fails on the dark band.**
+  `foundation/_reset.scss` draws `2px solid var(--sd-primary-60)` (`#543cdd`),
+  which is **1.78:1** on `--sd-primary-80` — WCAG 1.4.11 / 2.4.11 want 3:1. This
+  is the same 1.78:1 the type layer already computes to justify suppressing
+  Gradient 1 on dark; the reasoning was never carried across to focus rings.
+  `mediaVideo` solved it locally with a two-tone inset ring carrying 12.16:1
+  between its own bands; the global default is still unfixed.
+- **`scripts/render-fixture.js` does not cover two `mediaMulticolumn` variants** —
+  Number + Media, and Full Image Cards. Their CSS is correct when the class
+  combination is forced in the browser, but no fixture entry exercises the
+  renderer branch, so `design-parity` could not verify them end to end. The
+  Carousel entry also supplies exactly as many items as columns, so
+  `scrollWidth === clientWidth` and the arrows correctly hide themselves —
+  meaning the arrow path is never exercised either. Separately, the icons-dark
+  fixture comment claims the icons are "stroked in `currentColor`, so this is
+  where an icon that failed to invert with the surface disappears"; that is
+  wrong, because the icon is an `<img>` and takes nothing from `currentColor`.
+- **An `<img>` icon cannot invert with the surface.** Media / Tiles, Text / List
+  and Media / Multicolumn all render editor-supplied icons as `<img>`, so CSS
+  cannot recolour them per band. A Figma-correct Primary/80 icon on the dark
+  surface is `#2e1b98` on `#2e1b98` — invisible. Editor docs now say to upload a
+  light asset for dark bands; the alternatives are inlining the SVG or keeping
+  those variants off the dark surface.
 - **`netlify/functions/gqlrequest.js` has no callers.** It existed for the
   client-side fetches Phase 2 removed. Delete it, or keep it deliberately for
   future interactive data (cart, search) and say so.

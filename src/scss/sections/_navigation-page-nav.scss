@@ -1,0 +1,300 @@
+// =============================================================================
+// Navigation / Page Nav
+// =============================================================================
+//
+// Figma: Navigation / Page Nav (4697:3375) — Banner (4697:3342 / 4697:3360) and
+// Pills (4697:3844 / 4697:3836). One renderer, one DOM, one enum; the class
+// prefix is `sd-page-nav` (the section's name rather than its content type id,
+// which is what the spec names — nothing else in the tree uses it, and
+// `.sd-nav` in components/_header.scss is a different, unrelated block).
+//
+// Not a COMPONENT_SET
+// -------------------
+// None of the four frames is a component, so nothing in this section publishes a
+// Device axis. Every desktop/mobile difference below is a diff between two
+// hand-drawn frames, and the switch point is $sd-type-breakpoint (1080px) —
+// which the file does not state either, but it is the one breakpoint this
+// project has and consistency with the type scales beats inventing a second.
+//
+// Both presentations draw their own surface, and that is the exception to
+// "the wrapper owns the surface"
+// ------------------------------------------------------------------------
+// The Banner's band is Gradient 2 and the Pills bar is a translucent
+// Neutral/30 with a rule under it. Neither is one of the four wrapper surfaces
+// (White, Light Grey, Brand Tint, Dark) and neither can be expressed as one, so
+// each is painted here — and a painted band has to own the padding that keeps
+// its own content off its own edges. That is the reason this partial sets
+// padding-block where most sections must not: the box being padded is the
+// section's own drawing, not the wrapper's band. The wrapper's vertical spacing
+// still applies outside it, so the Figma frames are reproduced with the parent
+// `section` set to Full Bleed and Vertical Spacing = None.
+//
+// The negative inline margin is the repo's existing bleed pattern (see
+// .sd-media-multicolumn__track): it cancels the 16px gutter on
+// .sd-section__inner so the gradient and the bar reach the edge of the well they
+// are given — the viewport at Full Bleed.
+//
+// =============================================================================
+
+@use "../theme/tokens" as *;
+@use "../foundation/type" as type;
+@use "../foundation/layout" as layout;
+
+// The wrapper's own inline gutter, cancelled so a painted band can bleed to the
+// edge of it. Named rather than repeated so the two presentations cannot drift.
+$bleed: layout.space(16);
+
+// Banner band padding-block. 48px is not on the spacing scale (…40, 60…) and
+// $sd-title-scale publishes nothing that derives it, so it is a raw measurement
+// off 4697:3342, held here rather than inline.
+$band-pad-block-desktop: 48px;
+
+// The 160px desktop gutter off 4697:3342, giving a 1120px well at 1440. That is
+// deliberately NOT the repo container (960px of content inside 240px gutters at
+// 1440), so this section states its own gutter and does not use layout.container.
+$band-pad-inline-desktop: 160px;
+
+// -- Root
+//
+// Shared by both presentations: a column that bleeds past the wrapper gutter.
+// Everything else — surface, padding, gaps — is per presentation, because the
+// two drawings share no scalar.
+.sd-page-nav {
+    display: flex;
+    flex-direction: column;
+    margin-inline: -$bleed;
+}
+
+.sd-page-nav__items {
+    align-items: center;
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+// Every link navigates, so every link is an <a> and none of them carries the
+// document underline. The pill radius is carried by both presentations even
+// though the Banner's inactive chips have no fill to round — so a fill arriving
+// later (a hover the file does not publish, a current chip) is round already.
+.sd-page-nav__link {
+    align-items: center;
+    border-radius: var(--sd-radius-pill);
+    display: inline-flex;
+    justify-content: center;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.sd-page-nav__link:hover {
+    text-decoration: none;
+}
+
+// =============================================================================
+// Presentation: Banner
+// =============================================================================
+//
+// A gradient band: one centred heading over a row of chips, one of which is
+// filled. Gradient 2 is an exact match for the frame's raw stops and handles at
+// both viewports.
+
+.sd-page-nav--banner {
+    align-items: center;
+    background-image: var(--sd-gradient-2);
+    gap: layout.space(24);
+    padding: layout.space(32) $bleed;
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(40);
+        padding: $band-pad-block-desktop $band-pad-inline-desktop;
+    }
+}
+
+// title/xl has no published mobile pair — $sd-title-scale falls back to its
+// desktop 48/54 — and the mobile frame draws 32/38, which is title/large's
+// mobile pair. That is exactly what $mobile-step is for.
+//
+// Stated at (0,2,0) so it beats `.sd-section--dark :is(h1…h6)` (0,1,1): the band
+// is the gradient on every surface, so its ink must not be inverted with the
+// wrapper's.
+.sd-page-nav--banner .sd-page-nav__heading {
+    color: var(--sd-neutral-10);
+    text-align: center;
+    width: 100%;
+    @include type.title("xl", $mobile-step: "large");
+}
+
+.sd-page-nav--banner .sd-page-nav__nav {
+    width: 100%;
+}
+
+// DEVIATION: the row wraps.
+//
+// Both mobile frames set clipsContent: true on a row whose intrinsic width
+// exceeds the viewport — 748px of chips in 358px — so Figma's own render cuts a
+// chip in half. Clipping is what a Figma frame does, not a decision: it hides
+// links with no way to reach them. Wrapping keeps every chip visible and
+// tappable, costs the band some height (which is free — it is a flexible band,
+// not a fixed bar), and needs no scroll container, so a focused chip's ring is
+// never clipped by one. The Pills bar answers the same question differently
+// below, and says why.
+.sd-page-nav--banner .sd-page-nav__items {
+    flex-wrap: wrap;
+    gap: layout.space(4);
+    justify-content: center;
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(12);
+    }
+}
+
+// Body weight, not the 700 button label weight: these chips are plain FRAMEs,
+// not Button instances. paragraph/large covers 18/26 desktop and 16/24 mobile
+// with one step, so the default responsive viewport is correct here.
+//
+// 8px + 26px + 8px = the 42px chip Figma draws at desktop, and 8 + 24 + 8 = 40
+// at mobile.
+//
+// Three classes, deliberately: `.sd-section--dark a:not(.sd-button)` in
+// components/_section.scss is (0,2,0) and repaints any bare link on the dark
+// band, so both chip colours are stated above it rather than relying on the
+// source order of site.scss to break a tie. See the note in
+// sections/_media-multicolumn.scss for the bug this avoids.
+.sd-page-nav--banner .sd-page-nav__items .sd-page-nav__link {
+    color: var(--sd-neutral-10);
+    padding: layout.space(8) layout.space(20);
+    @include type.paragraph("large");
+}
+
+// The current section. The white fill is half of it; aria-current="location" in
+// the renderer is the other half.
+//
+// No hover, focus, active or disabled treatment is published for a Banner chip —
+// there is no such frame anywhere in 4697:3342 / 4697:3360 and no prototype
+// interaction — so only these two rest states exist here. Focus comes from the
+// global ring in foundation/_reset.scss.
+.sd-page-nav--banner .sd-page-nav__items .sd-page-nav__link--current {
+    background-color: var(--sd-neutral-10);
+    color: var(--sd-neutral-100);
+}
+
+// =============================================================================
+// Presentation: Pills
+// =============================================================================
+//
+// A slim translucent bar of white pill buttons with a rule under it. The pills
+// are instances of the published Buttons set (Size=Small, Color=White,
+// Width=Narrow, Icon=None), so their geometry, type and four states come from
+// components/_buttons.scss and only the deltas are here.
+//
+// 90% alpha on a token: the first in this codebase, so it is spelled out rather
+// than pasted as a hex. color-mix keeps the value a token — an editor overriding
+// --sd-neutral-30 through customStyles still moves this surface.
+//
+// The bar scrolls rather than wraps, which is the opposite of the Banner's
+// answer to the same overflowing row: this is a fixed 54/50px bar whose whole
+// point is being slim, and wrapping would double its height. The root is the
+// scroll container so its own 8px padding-block clears the pills' 2px focus ring
+// at 2px offset — a scroller sized to the row would have clipped it.
+.sd-page-nav--pills {
+    background-color: color-mix(in srgb, var(--sd-neutral-30) 90%, transparent);
+    // Bottom edge only: individualStrokeWeights {0,0,1,0}, strokeAlign INSIDE.
+    // NOTE FOR THE DESIGNER: Neutral/10 on a 90%-opaque Neutral/30 bar is a
+    // white rule on a near-white surface — it is what the file publishes and it
+    // is reproduced faithfully, but it is close to invisible on every wrapper
+    // surface. Reads like a file slip rather than an intent.
+    border-bottom: 1px solid var(--sd-neutral-10);
+    // Figma draws 0 6px 18px -2px rgba(57,56,61,0.12) here. The published
+    // --sd-shadow-neutral-light-10 is 0 6px 12px -4px at the same tint, the same
+    // 0.12 alpha and the same 6px y-offset — it differs only in blur (12 vs 18)
+    // and spread (-4 vs -2), so the shape reads the same and the drift is one
+    // step of softness. Using the token rather than pasting the drawn geometry:
+    // the shadow is the only thing separating this bar from the page on the
+    // White and Light Grey surfaces, so shipping none of it was the least
+    // faithful of the three options. Worth a designer's confirmation that
+    // depth-10 neutral/light is the intended step.
+    //
+    // A box-shadow is not clipped by the element's own overflow-x, so this is
+    // safe on the scroll container.
+    box-shadow: var(--sd-shadow-neutral-light-10);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    padding: layout.space(8) $bleed;
+    scroll-padding-inline: $bleed;
+}
+
+// Figma's second effect on this bar is {"type":"GLASS"} — a frosted backdrop,
+// which in CSS is backdrop-filter. The Figma node exposes no radius for it, so
+// the 12px is the designer's answer rather than an extracted value; recorded here
+// because a future reader cannot re-derive it from the file.
+//
+// -webkit- first for Safari, which still needs the prefix. Where neither is
+// supported the bar degrades to the 90%-opaque Neutral/30 fill declared above,
+// which is the specified part of the treatment — a flat wash instead of glass,
+// legible either way, so there is no @supports fallback to write.
+//
+// This also makes the bar a containing block for absolutely positioned
+// descendants. Nothing here relies on escaping it: the pills' focus treatment is
+// an outline, not an out-of-flow box. Worth knowing before adding one — the same
+// class of trap that put 271px of page scroll into Text / Comparison.
+.sd-page-nav--pills {
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+
+// Figma's inline padding is 16px at mobile and 0 at desktop. 16px is kept at
+// both: the row is centred, so the only case the difference is observable is a
+// row wider than the well, and there the padding is what keeps the first and
+// last pill off the edge of the scroller.
+//
+// Height: 8 + 38 + 8 = the 54px desktop bar, 8 + 34 + 8 = the 50px mobile bar,
+// plus the 1px rule in each case. The rule is not subtracted back out of the
+// padding — the way components/_fields.scss does for control heights — because
+// 1px on a full-bleed band is not observable, where 1px of asymmetric padding
+// under a 38px pill is.
+
+// max-content plus auto margins rather than justify-content: center. In a
+// scroll container, centring an overflowing flex item makes its leading edge
+// unreachable in several engines; auto margins resolve to 0 as soon as the row
+// is wider than the well, so it left-aligns and scrolls instead.
+.sd-page-nav--pills .sd-page-nav__items {
+    gap: layout.space(8);
+    margin-inline: auto;
+    width: max-content;
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(12);
+    }
+}
+
+// The mobile pill: 6px + 22px + 6px = the 34px height 4697:3836 draws, at 20px
+// inline. Above the breakpoint the published component values are restated
+// rather than scoped away, because this tree has no max-width query — every
+// media query is min-width $sd-type-breakpoint + 1 — and inventing one to hold
+// four declarations would put a second breakpoint convention in the codebase.
+// The restated pair is .sd-button--small.sd-button--narrow's own: 8px / 24px.
+//
+// Three classes so this outbids .sd-button--small.sd-button--narrow (0,2,0)
+// without depending on the order of components/ and sections/ in site.scss.
+.sd-page-nav--pills .sd-page-nav__items .sd-page-nav__link {
+    padding: 6px layout.space(20);
+
+    @media #{type.$desktop-query} {
+        padding: layout.space(8) layout.space(24);
+    }
+}
+
+// The current pill: Secondary/60 with a Neutral/10 label, both published tokens.
+//
+// A local modifier, not a Button colour. This pairing is not a published Button
+// variant — Color=Orange is Secondary/40 + Neutral/100 at Default and only
+// reaches Secondary/60 at State=Click — so the renderer leaves
+// `sd-button--white` off the current pill and its paint comes from here. Nothing
+// to override, and no published hover or active state to fight: Figma draws none
+// for this pairing, and the pill for the section you are already in has nowhere
+// to take you.
+.sd-page-nav--pills .sd-page-nav__items .sd-page-nav__link--current {
+    background-color: var(--sd-secondary-60);
+    color: var(--sd-neutral-10);
+}

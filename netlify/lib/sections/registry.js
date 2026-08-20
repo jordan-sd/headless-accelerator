@@ -9,12 +9,32 @@
 //
 // =============================================================================
 
+import * as mediaContentMedia from './media-content-media.js'
+import * as mediaMulticolumn from './media-multicolumn.js'
+import * as mediaTiles from './media-tiles.js'
+import * as mediaVideo from './media-video.js'
+import * as navigationPageNav from './navigation-page-nav.js'
+import * as promotionCtaBanner from './promotion-cta-banner.js'
+import * as textComparison from './text-comparison.js'
 import * as textContent from './text-content.js'
+import * as textDisclosure from './text-disclosure.js'
 import * as textHeaderSubhead from './text-header-subhead.js'
+import * as textList from './text-list.js'
+import * as trustTeam from './trust-team.js'
 
 const SECTIONS = [
+  mediaContentMedia,
+  mediaMulticolumn,
+  mediaTiles,
+  mediaVideo,
+  navigationPageNav,
+  promotionCtaBanner,
+  textComparison,
   textContent,
-  textHeaderSubhead
+  textDisclosure,
+  textHeaderSubhead,
+  textList,
+  trustTeam
 ]
 
 const byContentType = new Map(SECTIONS.map((section) => [section.contentType, section]))

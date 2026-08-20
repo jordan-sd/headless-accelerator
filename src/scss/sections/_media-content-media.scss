@@ -1,0 +1,583 @@
+// =============================================================================
+// Media / Content+Media
+// =============================================================================
+//
+// Figma: Media / Content+Media (2316:4904) — six plain frames, three treatments
+// drawn twice each (1440 and 393). Not a component set, so there is no Device
+// axis and no published responsive behaviour: the row -> column switch is
+// authored here from the two drawn widths, at the type breakpoint, because that
+// is the only breakpoint the foundation publishes and the layout and the type
+// steps change together in the drawings.
+//
+// Three axes, near-independent sets of rules — which is why the content type has
+// three enum fields and not one:
+//   --media-left / --media-right   touches flex-direction, plus the mobile
+//                                  text-align flip described below.
+//   --plain / --card               touches the copy column's surface, its
+//                                  markers and its type steps only.
+//   --standard / --feature         touches the heading step, the image's aspect
+//                                  ratio and the row gap. See the last block in
+//                                  this file; --standard declares nothing,
+//                                  because everything above it *is* Standard.
+// All eight combinations work. The one declaration two axes reach is the mobile
+// text alignment, which needs --media-left and --plain together because Figma
+// centres that frame and leaves the card's mobile frame left-aligned.
+//
+// Measured (desktop / mobile):
+//   copy <-> image     60 / 24      head -> body 24 / 24     body -> cta 40 / 32
+//   eyebrow -> heading  8 / 8       bullet -> bullet 12 / 12
+//   dot -> text        16 / 12      card padding 60 40 / 24 12
+//   card gap           40 / 24      card head gap 12 / 8
+//   feature -> feature 28 / 20 (28 -> scale step 30, see below)      check -> text 12 / 8     title -> desc 4 / 4
+//
+// No background and no vertical padding here. Figma paints the Media Right band
+// Secondary/10 and the other two Neutral/10, but the surface is the `section`
+// wrapper's to own and an editor's to pick — as is the vertical padding.
+//
+// Radii: every image draws 20px (--sd-radius-card-large) and the card 20px
+// desktop (--sd-radius-card-large) / 12px mobile (--sd-radius-card-small).
+//
+// =============================================================================
+
+@use "sass:math";
+@use "../theme/tokens" as *;
+@use "../foundation/type" as type;
+@use "../foundation/layout" as layout;
+
+// Desktop columns add up to the 960px container in both treatments:
+// 420 copy + 60 gap + 480 image, and 450 card + 60 gap + 450 image. Stated as
+// variables because those numbers have to keep adding up.
+$image-plain-desktop: 480px;
+$image-plain-mobile: 273px;
+$card-column-desktop: 450px;
+$card-image-ratio: math.div(450, 544);
+$card-image-ratio-mobile: math.div(353, 300);
+
+// Feature: 360x446 upright, measured off the Media Left frame. The width is a
+// column basis like the other two, the height is not — 446px would fight the
+// fluid column, so it is carried as the ratio and the height follows the width.
+// Figma draws this on a 1040 well (360 + 80 gap + 600 copy); in the 960 the
+// `section` wrapper offers, the same basis and gap leave 520 for the copy, which
+// is the arithmetic that has to keep adding up here.
+$image-feature-desktop: 360px;
+$image-feature-ratio: math.div(360, 446);
+
+// Marker geometry.
+//
+// The two markers are aligned differently because Figma aligns them differently,
+// not as an oversight. The plain bullet's row (`Bullet`, HORIZONTAL auto-layout)
+// sets counterAxisAlignItems: CENTER, so its dot is centred on the *whole row*
+// and a wrapped item's dot sits at the row's vertical middle. The card's feature
+// row (`Frame 1000005036`) leaves counterAxisAlignItems at its MIN default and
+// only centres the check inside its own fixed-height wrapper, so that marker
+// stays at the top of the row however many lines the row runs to.
+//
+// The dot follows Figma via top: 50% and a half-height pull-back, which lands on
+// the same pixel as first-line arithmetic would for a single-line item
+// (24 / 2 - 6 = 6 mobile, 26 / 2 - 6 = 7 desktop) and then follows the row down
+// when it wraps. The check keeps the top-of-row offsets below (0 desktop, plus a
+// 2px optical nudge at mobile), which is what MIN alignment draws.
+$dot-size: 12px;
+$check-size-desktop: 24px;
+$check-size-mobile: 16px;
+
+// A mask rather than a background image, so the tick takes a token colour
+// instead of a hex baked into a data URI. Alpha is all a mask reads, so the
+// stroke colour inside the SVG is arbitrary.
+$check-glyph: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2012%208'%20fill='none'%3E%3Cpath%20d='M1%204.3L4.4%207L11%201'%20stroke='%23000'%20stroke-width='2'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3C/svg%3E");
+
+// -- Root
+//
+// Mobile is one stack in both treatments. The plain treatment's copy wrapper is
+// display:contents there, so the heading, the image, the body and the button are
+// all children of this stack and `order` can lift the image into the middle of
+// the copy — which is what all three mobile frames draw. The card treatment
+// keeps its wrapper, because the panel is a real box, so its image is ordered
+// above the whole card instead.
+.sd-media-content-media {
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(24);
+
+    @media #{type.$desktop-query} {
+        align-items: center;
+        flex-direction: row;
+        gap: layout.space(60);
+        justify-content: center;
+    }
+}
+
+// Media Left swaps the columns visually and leaves the DOM alone: the copy is
+// the content and should be read first whichever side the picture is on.
+.sd-media-content-media--media-left {
+    @media #{type.$desktop-query} {
+        flex-direction: row-reverse;
+    }
+}
+
+// -- Media Left: mobile alignment
+//
+// The one place the two axes meet, and only because Figma draws it that way.
+// Frame 2316:5661 — Media Left at 393 — sets textAlignHorizontal: CENTER on the
+// eyebrow, the heading and the body; its desktop twin (2316:5502) and both Media
+// Right frames set LEFT, and so does the card's own mobile frame (2688:2938),
+// whose feature rows are left-aligned at every width. So this is scoped to Media
+// Left *and* the plain treatment, and Media Right declares no text-align at all
+// at either width.
+.sd-media-content-media--media-left.sd-media-content-media--plain .sd-media-content-media__eyebrow,
+.sd-media-content-media--media-left.sd-media-content-media--plain .sd-media-content-media__heading,
+.sd-media-content-media--media-left.sd-media-content-media--plain .sd-media-content-media__body {
+    text-align: center;
+
+    @media #{type.$desktop-query} {
+        text-align: start;
+    }
+}
+
+// Lists are the exception inside that centred body: their markers are absolutely
+// positioned at the item's left edge, so centring the text would strand every dot
+// away from the line it belongs to. The frame that specifies CENTER draws one
+// paragraph and no list, so Figma says nothing about this combination and the
+// alignment lists have at every other width is the safe reading.
+.sd-media-content-media--media-left.sd-media-content-media--plain .sd-media-content-media__body :is(ul, ol) {
+    text-align: start;
+}
+
+// -- Copy column
+
+.sd-media-content-media__copy {
+    display: contents;
+
+    @media #{type.$desktop-query} {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        gap: layout.space(24);
+        min-width: 0;
+    }
+}
+
+.sd-media-content-media__head {
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(8);
+    order: 1;
+
+    @media #{type.$desktop-query} {
+        order: 0;
+    }
+}
+
+// -- Head
+//
+// PT Serif 700 at 20/24. Fixed to the desktop pair because both frames draw
+// 20/24: title/xsmall's own mobile pair is 18/22, which would shrink it at
+// <=1080px and contradict the drawing.
+.sd-media-content-media__eyebrow {
+    @include type.title("xsmall", serif, desktop);
+    @include type.gradient-text(1, var(--sd-section-accent));
+}
+
+// Figma specifies Primary/80, which is also the dark band's own background —
+// reading the surface accent instead keeps the heading legible wherever an
+// editor drops the section, and resolves to exactly Primary/80 on the light
+// surfaces the design draws.
+.sd-media-content-media__heading {
+    @include type.title("medium");
+
+    color: var(--sd-section-accent);
+}
+
+// The closing run of the same sentence: PT Serif 700 filled with Gradient 1, an
+// exact match for the Figma fill. Inline rather than a block, so the sentence
+// wraps as one sentence. The fallback colour matters — see type.gradient-text —
+// so it takes the same accent as the run before it.
+.sd-media-content-media__heading-emphasis {
+    @include type.gradient-text(1, var(--sd-section-accent));
+
+    font-family: $sd-font-family-serif;
+}
+
+// Gradient 1's first stop (#543cdd) measures 1.78:1 against Primary/80, so the
+// gradient is suppressed on the dark surface and both runs fall back to the flat
+// accent. Figma never draws this section on a dark band; if the flourish is
+// wanted there, the light gradients (4, 5, 6) would carry it legibly, which is a
+// designer's call rather than a stylesheet's.
+.sd-section--dark .sd-media-content-media__eyebrow,
+.sd-section--dark .sd-media-content-media__heading-emphasis {
+    background-image: none;
+    color: var(--sd-section-accent);
+}
+
+// -- Body copy
+
+.sd-media-content-media__body {
+    @include type.paragraph("large");
+
+    color: var(--sd-neutral-100);
+    order: 3;
+
+    @media #{type.$desktop-query} {
+        order: 0;
+    }
+}
+
+.sd-section--dark .sd-media-content-media__body {
+    color: var(--sd-neutral-10);
+}
+
+// The three list rules below carry the block class as well as the element,
+// because foundation/_layout.scss styles `.sd-rich-text :is(ul, ol)` and
+// `.sd-rich-text li` at the same specificity and the outcome should not depend
+// on the order partials happen to be @used in.
+//
+// Only `ul` loses its markers: an ordered list keeps its numbers, because the
+// numbers are the content. Both get the section's type step.
+.sd-media-content-media .sd-media-content-media__body li {
+    @include type.paragraph("large");
+}
+
+.sd-media-content-media .sd-media-content-media__body li + li {
+    margin-top: layout.space(12);
+}
+
+.sd-media-content-media .sd-media-content-media__body ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+// -- Plain treatment: dot bullets
+//
+// 12px Secondary/50 circle, 12px from the text at mobile and 16px at desktop.
+.sd-media-content-media--plain .sd-media-content-media__body ul > li {
+    padding-left: $dot-size + layout.space(12);
+    position: relative;
+
+    @media #{type.$desktop-query} {
+        padding-left: $dot-size + layout.space(16);
+    }
+}
+
+.sd-media-content-media--plain .sd-media-content-media__body ul > li::before {
+    background-color: var(--sd-secondary-50);
+    border-radius: var(--sd-radius-pill);
+    content: "";
+    height: $dot-size;
+    left: 0;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: $dot-size;
+}
+
+// -- Card treatment
+//
+// A tinted panel with its own radius, border and shadow. It is a light surface
+// wherever the band is, so it re-declares the accent and the ink rather than
+// inheriting the band's — without that, a card on the dark surface would render
+// white text on a light panel.
+.sd-media-content-media--card .sd-media-content-media__copy {
+    --sd-section-accent: var(--sd-primary-80);
+
+    // The panel's fill and the marker fill that has to read against it, declared
+    // as a pair so no surface can move one without moving the other — which is
+    // the bug this pair replaces: the panel went white on the Brand Tint band and
+    // the white check disc vanished into it.
+    --sd-media-content-media-card-surface: var(--sd-primary-20);
+    --sd-media-content-media-disc: var(--sd-neutral-10);
+
+    background-color: var(--sd-media-content-media-card-surface);
+    border-radius: var(--sd-radius-card-small);
+    box-shadow: var(--sd-shadow-neutral-light-10);
+    color: var(--sd-neutral-100);
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(24);
+    padding: layout.space(24) layout.space(12);
+
+    @media #{type.$desktop-query} {
+        // Both shadows resolve cleanly against the published set: neutral tint,
+        // 0.12 alpha, geometry 6/12/-4 at mobile and 12/24/-6 at desktop.
+        border-radius: var(--sd-radius-card-large);
+        box-shadow: var(--sd-shadow-neutral-light-30);
+        flex: 0 0 $card-column-desktop;
+        gap: layout.space(40);
+        max-width: $card-column-desktop;
+        padding: layout.space(60) layout.space(40);
+    }
+}
+
+// The card's tint is the Brand Tint band's own background, so on that surface it
+// would be a panel you cannot see. The two swap: the panel takes the white the
+// disc was using and the disc takes the tint the panel gave up, so the disc keeps
+// exactly the figure/ground separation Figma draws on the other three surfaces
+// (1.19:1 either way round — it is the same two colours) instead of disappearing.
+//
+// FLAGGED, same class of question as the radii above: 1.19:1 is a soft edge by
+// design, not an accessible one, and the published ramp has no step that lifts
+// the disc to 3:1 against both #fff and Primary/20 while keeping the Secondary/60
+// tick legible inside it (Primary/30 reaches 1.64:1 on white but drops the tick
+// to 1.71:1). The tick is redundant with the row's own text, so nothing is lost
+// to a reader; making the disc genuinely perceptible needs a designer to pick a
+// darker disc and a lighter tick, and is not a value to invent here.
+.sd-section--brand .sd-media-content-media--card .sd-media-content-media__copy {
+    --sd-media-content-media-card-surface: var(--sd-neutral-10);
+    --sd-media-content-media-disc: var(--sd-primary-20);
+}
+
+.sd-media-content-media--card .sd-media-content-media__body {
+    color: var(--sd-neutral-100);
+}
+
+// Same reason as the card heading: the dark band turns links white, and a white
+// link on the card's light panel is unreadable.
+.sd-media-content-media--card .sd-media-content-media__body a {
+    color: var(--sd-primary-70);
+}
+
+.sd-media-content-media--card .sd-media-content-media__head {
+    gap: layout.space(8);
+    padding-inline: layout.space(8);
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(12);
+        padding-inline: 0;
+    }
+}
+
+// The card title is the same heading field one rung down: 32/38 desktop, 20/26
+// mobile, which is title/small's own mobile pair rather than title/medium's.
+.sd-media-content-media--card .sd-media-content-media__heading {
+    @include type.title("medium", $mobile-step: "small");
+
+    // Restated because components/_section.scss paints every heading on the dark
+    // band white, and this one sits on the card's own light panel.
+    color: var(--sd-section-accent);
+}
+
+// The gradient rule under the card title. 100x6 desktop, 60x6 mobile.
+.sd-media-content-media__rule {
+    background-image: var(--sd-gradient-1);
+    border-radius: var(--sd-radius-pill);
+    display: block;
+    height: 6px;
+    width: 60px;
+
+    @media #{type.$desktop-query} {
+        width: 100px;
+    }
+}
+
+// -- Card treatment: feature rows
+//
+// A check circle instead of a dot, and a leading bold run promoted to the row's
+// title with the rest as its description. The bold run comes from the editor's
+// own rich text (`<li><p><b>Comfortable</b> Sleep in your own bed.</p></li>`),
+// so there is no markup for it to hook onto beyond `b:first-child`.
+.sd-media-content-media--card .sd-media-content-media__body ul > li {
+    padding-left: $check-size-mobile + layout.space(8);
+    position: relative;
+
+    @media #{type.$desktop-query} {
+        padding-left: $check-size-desktop + layout.space(12);
+    }
+}
+
+.sd-media-content-media--card .sd-media-content-media__body li + li {
+    margin-top: layout.space(20);
+
+    // Figma draws 28 here. The spacing scale — measured off the section frames,
+    // since Figma publishes no spacing variables — has no 28 step, so this takes
+    // the neighbouring 30 rather than adding a one-off step to a shared file for
+    // a 2px difference.
+    @media #{type.$desktop-query} {
+        margin-top: layout.space(30);
+    }
+}
+
+// The disc. Figma draws a 2px border in the same colour as the fill, which is a
+// visual no-op, so it is one solid circle here. Its fill comes from the card's own
+// pair of custom properties rather than a named colour, so it tracks whatever the
+// panel is painted on the surface it lands on.
+.sd-media-content-media--card .sd-media-content-media__body ul > li::before {
+    background-color: var(--sd-media-content-media-disc);
+    border-radius: var(--sd-radius-pill);
+    content: "";
+    height: $check-size-mobile;
+    left: 0;
+    position: absolute;
+    top: 2px;
+    width: $check-size-mobile;
+
+    @media #{type.$desktop-query} {
+        height: $check-size-desktop;
+        top: 0;
+        width: $check-size-desktop;
+    }
+}
+
+// The tick, centred in the disc: 9x6 in the 16px circle, 12x8 in the 24px one.
+// The 2px offset at mobile is the optical nudge Figma draws to line the tick up
+// with the first line of the row, reproduced as part of the same centring
+// arithmetic rather than as a magic margin.
+.sd-media-content-media--card .sd-media-content-media__body ul > li::after {
+    background-color: var(--sd-secondary-60);
+    content: "";
+    height: 6px;
+    left: math.div($check-size-mobile - 9px, 2);
+    mask-image: $check-glyph;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+    position: absolute;
+    top: 2px + math.div($check-size-mobile - 6px, 2);
+    width: 9px;
+    -webkit-mask-image: $check-glyph;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-size: contain;
+
+    @media #{type.$desktop-query} {
+        height: 8px;
+        left: math.div($check-size-desktop - 12px, 2);
+        top: math.div($check-size-desktop - 8px, 2);
+        width: 12px;
+    }
+}
+
+// Neither drawn size is on the automatic 1080px switch — the frames step one
+// rung lower on mobile than the published mobile pair — so both ends name a
+// published pair explicitly. Title: 16/20 mobile (list/medium desktop) and 20/24
+// desktop (title/xsmall desktop). Description: 14/18 and 18/22 (list/medium
+// mobile and list/large desktop).
+.sd-media-content-media--card .sd-media-content-media__body li {
+    @include type.list-text("medium", $sd-font-weight-regular, mobile);
+
+    @media #{type.$desktop-query} {
+        @include type.list-text("large", $sd-font-weight-regular, desktop);
+    }
+}
+
+.sd-media-content-media--card .sd-media-content-media__body li b:first-child {
+    @include type.list-text("medium", $sd-font-weight-bold, desktop);
+
+    color: var(--sd-section-accent);
+    display: block;
+    margin-bottom: layout.space(4);
+
+    @media #{type.$desktop-query} {
+        @include type.title("xsmall", sans, desktop);
+    }
+}
+
+// -- Call to action
+//
+// Full width at mobile, hug at desktop, which is what both button instances
+// draw. Its size, colour and states are the Button component's — see
+// components/_buttons.scss — so nothing about them is repeated here.
+.sd-media-content-media__cta {
+    margin-top: layout.space(8);
+    order: 4;
+
+    @media #{type.$desktop-query} {
+        align-self: flex-start;
+        margin-top: 0;
+        order: 0;
+    }
+}
+
+// The gap above the button is 32 at mobile and 40 at desktop where the stack's
+// own gap is 24, so the difference is made up here rather than by giving the
+// whole column a gap it only wants in one place. The card's desktop gap is
+// already 40, so it needs no correction.
+.sd-media-content-media--plain .sd-media-content-media__cta {
+    @media #{type.$desktop-query} {
+        margin-top: layout.space(16);
+    }
+}
+
+// -- Image
+//
+// One <img> with object-fit: cover. Every image node in Figma carries a stack of
+// three to five fills — an image plus solid tints plus more images — of which
+// only the topmost renders; the rest are the designer's parked alternates and
+// are not ported.
+.sd-media-content-media__image {
+    align-self: center;
+    aspect-ratio: 1;
+    border-radius: var(--sd-radius-card-large);
+    display: block;
+    height: auto;
+    max-width: $image-plain-mobile;
+    object-fit: cover;
+    order: 2;
+    width: 100%;
+
+    @media #{type.$desktop-query} {
+        flex: 0 0 $image-plain-desktop;
+        max-width: $image-plain-desktop;
+        order: 0;
+    }
+}
+
+// The card treatment draws a taller crop and a full-width image at mobile, and
+// the image sits above the whole panel rather than inside the copy.
+.sd-media-content-media--card .sd-media-content-media__image {
+    aspect-ratio: $card-image-ratio-mobile;
+    max-width: none;
+    order: -1;
+
+    @media #{type.$desktop-query} {
+        aspect-ratio: $card-image-ratio;
+        flex: 0 0 $card-column-desktop;
+        max-width: $card-column-desktop;
+        order: 0;
+    }
+}
+
+// -- Block Style: Feature
+//
+// The prominence half of what Figma had bundled into its Media Left frame. That
+// frame differed from Media Right in four things — heading 48/54 against 32/38,
+// a 360x446 upright image against a 480 square, an 80 row gap against 60, and a
+// 1040 well against 960 — and only the first three are a section's to set:
+// contentful-migrations/48_mediaContentMediaBlockStyle.js has the reasoning, but
+// the short version is that the `section` wrapper owns width and offers 960 or
+// full bleed, so a Feature block renders in the 960 well and there is no
+// max-width here pretending otherwise.
+//
+// Everything above this block is Standard. `--standard` therefore has no rules
+// at all — the same as `--media-right`, which is also a default the base rules
+// already describe — so an existing entry, which has no blockStyle value saved
+// and falls back to Standard in the renderer, renders byte-identically to
+// before the field existed.
+//
+// These three selectors are 0,2,0, the same as the card treatment's own heading
+// and image rules, and they sit after them deliberately: on Feature + Stylized
+// Card — a combination Figma never drew — the block style wins, because the
+// heading size and the image shape are what blockStyle is for. FLAGGED: that
+// pairing is unmeasured, so a 48/54 title inside the 450px panel and an upright
+// crop above the mobile panel are readings of the rule rather than drawings.
+.sd-media-content-media--feature {
+    @media #{type.$desktop-query} {
+        gap: layout.space(80);
+    }
+}
+
+// title/xl has no published mobile pair — $sd-title-scale repeats 48/54 in both
+// halves — so leaving it responsive would put a 48px heading on a phone. The
+// Figma mobile frame for this treatment draws 32/38, which is title/large's own
+// mobile pair, so that step is named explicitly.
+.sd-media-content-media--feature .sd-media-content-media__heading {
+    @include type.title("xl", $mobile-step: "large");
+}
+
+// Upright at both widths: Block Style owns the shape of the frame, and the
+// editor docs promise "taller than wide" without qualifying it by viewport. The
+// mobile max-width and the 20px radius are the base rule's and are unchanged.
+.sd-media-content-media--feature .sd-media-content-media__image {
+    aspect-ratio: $image-feature-ratio;
+
+    @media #{type.$desktop-query} {
+        flex: 0 0 $image-feature-desktop;
+        max-width: $image-feature-desktop;
+    }
+}

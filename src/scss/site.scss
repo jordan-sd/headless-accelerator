@@ -39,8 +39,18 @@
 @use "components/footer";
 
 // 4. Sections — one partial per Figma section (Phase 3 adds the rest)
+@use "sections/media-content-media";
+@use "sections/media-multicolumn";
+@use "sections/media-tiles";
+@use "sections/media-video";
+@use "sections/navigation-page-nav";
+@use "sections/promotion-cta-banner";
+@use "sections/text-comparison";
 @use "sections/text-content";
+@use "sections/text-disclosure";
 @use "sections/text-header-subhead";
+@use "sections/text-list";
+@use "sections/trust-team";
 
 // 5. Utilities
 @use "global/global";

@@ -1,0 +1,489 @@
+// =============================================================================
+// Media / Video
+// =============================================================================
+//
+// Figma: Media / Video (2316:5772) — Video-Centered and Video-Gallery — and
+// Trust / Video (2295:8958) — Video-UGC, which the content model calls
+// Testimonial. Six plain FRAMEs, three treatments at two viewports. Not a
+// component set, so there is no Device axis and no published responsive
+// behaviour: every mobile/desktop switch below is authored from the two drawn
+// frames, at $sd-type-breakpoint, which is the only breakpoint the foundation
+// publishes and the width at which the type steps change anyway.
+//
+// Measured (desktop / mobile):
+//   header -> media   60 / 40      eyebrow|heading -> subhead   24 / 16
+//   gallery grid gap  40 / 24      testimonial row gap          80 / n/a
+//   player -> transcript           20 / 20   (Figma's rail gap; the rail
+//                                             itself is not rendered — see the
+//                                             renderer header)
+//
+// No band colour here. Figma paints Centered on Primary/10, Gallery on
+// Neutral/10 and Testimonial on #f6f8fe at mobile but Neutral/10 at desktop —
+// two viewports of the same frame disagreeing, which is a drawing artefact
+// rather than a rule. The surface belongs to the `section` wrapper and to the
+// editor who picks it, as does the vertical padding, so this file sets neither
+// and the disagreement resolves itself.
+//
+// Radii: the Centered poster's 20px is --sd-radius-card-large and the Gallery
+// and Testimonial players' 12px is --sd-radius-card-small, both carried by
+// --sd-media-video-radius so the facade's focus ring, which sits at inset: 0
+// inside the player, follows the same corner.
+//
+// Known deviations from the drawings, all deliberate:
+//
+//   * Player chrome. The play/pause row, time display, sound, fullscreen,
+//     more-options dots, progress bar, the Gallery scrim, the Testimonial pills
+//     and its four-thumbnail rail are drawn but not built: they are the player's
+//     own UI, drawn in one state with no hover, focus, playing or paused
+//     variant. Only the facade's play badge is real, because it is the control
+//     that starts a third-party player.
+//     The Testimonial progress bar and time display are unresolvable as well as
+//     unbuilt: their fill is #2e3038, which is on no published ramp — the
+//     nearest steps are Neutral/100 #28272a and Neutral/90 #39383d, both far
+//     enough away to be a different colour. So there is no token to spend on
+//     them, and snapping to a ramp step would be inventing a brand value in a
+//     stylesheet. This comment is the only place #2e3038 appears in the repo —
+//     it is in no declaration in src/ or netlify/ and not in the compiled CSS,
+//     which is the intended outcome rather than an omission. It needs a designer
+//     to either publish the step or drop the chrome.
+//   * The Centered caption card's shadow (0 2px 8px -2px rgba(111,118,134,.8))
+//     is not in the 3x3x3 shadow matrix, and the card itself is part of the
+//     exported badge image — see the migration — so neither is reproduced.
+//   * Hover, focus and active states are undrawn everywhere in both sections.
+//     The facade is a link and must show focus, so the ring and the badge's
+//     hover shift are invented here from ramp values and flagged as such.
+//
+// =============================================================================
+
+@use "../theme/tokens" as *;
+@use "../foundation/type" as type;
+@use "../foundation/layout" as layout;
+
+// Drawn sizes, kept as variables because they have to keep adding up: the
+// Gallery row is 500 + 40 + 500 = 1040, and the Centered poster is the 800 that
+// sits inside Figma's 1200 header well.
+$player-centered: 800px;
+$gallery-grid: 1040px;
+$player-testimonial: 340px;
+$player-testimonial-mobile: 295px;
+$testimonial-text: 547px;
+
+// The play badge and its triangle, at the two sizes Figma draws.
+$play-badge: 62px;
+$play-badge-large: 100px;
+$play-icon: 19px;
+$play-icon-large: 30px;
+
+.sd-media-video {
+    @include layout.stack(40);
+
+    align-items: center;
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(60);
+    }
+}
+
+// -- Header
+
+.sd-media-video__header {
+    @include layout.stack(16);
+
+    text-align: center;
+    width: 100%;
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(24);
+    }
+}
+
+// Hidden in all six frames, so it carries no published style: it is set as a
+// tag because that is what an eyebrow is in this system, and it will need
+// checking against a drawing if a designer ever switches one on.
+.sd-media-video__eyebrow {
+    @include type.tag;
+
+    color: var(--sd-section-accent);
+}
+
+// Two runs, stacked with no gap, which is how five of the six frames draw them.
+// A flex column rather than inline text keeps each run's gradient the width of
+// its own text and stops a wrapped run inheriting leading it should not have.
+.sd-media-video__heading {
+    @include type.title("xl", $mobile-step: "large");
+
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+// Run 1: Lato 700. Figma specifies Primary/80, which is also the dark band's
+// own background — reading the surface accent instead keeps the heading legible
+// wherever an editor drops the section, and resolves to exactly Primary/80 on
+// the light surfaces the design draws.
+.sd-media-video__lead {
+    color: var(--sd-section-accent);
+    font-family: $sd-font-family-sans;
+}
+
+// Run 2: PT Serif 700 filled with Gradient 1, an exact match for the Figma
+// fill. The fallback colour matters — see type.gradient-text — so it takes the
+// same accent as run 1 rather than the mixin's Primary/80 default.
+.sd-media-video__emphasis {
+    @include type.gradient-text(1, var(--sd-section-accent));
+
+    font-family: $sd-font-family-serif;
+}
+
+// Gradient 1's first stop (#543cdd) measures 1.78:1 against Primary/80, so on
+// the dark surface the gradient is suppressed and the run falls back to the
+// flat accent. Figma never draws this section on a dark band; carrying the
+// flourish there would mean one of the light gradients, which is a designer's
+// call rather than a stylesheet's.
+.sd-section--dark .sd-media-video__emphasis {
+    background-image: none;
+    color: var(--sd-section-accent);
+}
+
+// 16/20 mobile is the list scale's large step; 20/24 desktop is title/xsmall at
+// weight 400. Two different scales, so this is the one place a step cannot be
+// named once — hence the explicit pair rather than a single mixin call.
+.sd-media-video__subhead {
+    @include type.list-text("large", $viewport: mobile);
+
+    color: var(--sd-section-accent);
+
+    @media #{type.$desktop-query} {
+        @include type.subtitle("xsmall", $viewport: desktop);
+    }
+}
+
+// -- Media
+//
+// The player, plus the transcript disclosure under it. 20px is the gap Figma
+// puts between the Testimonial player and its thumbnail rail, which is the only
+// measurement it gives for anything sitting below a player.
+
+.sd-media-video__media {
+    @include layout.stack(20);
+
+    align-items: center;
+    width: 100%;
+}
+
+// The box the player fills. aspect-ratio holds the space before the poster
+// arrives, which matters most in Gallery: its posters are plain URLs with no
+// intrinsic dimensions to write onto the <img>, so this is the only thing
+// standing between the section and a page-long layout shift.
+.sd-media-video__player {
+    // Gallery and Testimonial draw 12px; Centered overrides this to 20px below.
+    // It travels as a custom property because the facade's focus ring sits at
+    // inset: 0 inside this box and has to carry the identical corner.
+    --sd-media-video-radius: var(--sd-radius-card-small);
+
+    background-color: var(--sd-neutral-100);
+    border-radius: var(--sd-media-video-radius);
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+}
+
+// contain, not cover: a still can be cropped to fit the frame, but moving
+// footage cannot — an off-ratio upload would lose whoever is speaking. The
+// letterbox falls back to the player's own dark box.
+.sd-media-video__video {
+    display: block;
+    height: 100%;
+    object-fit: contain;
+    width: 100%;
+}
+
+// -- Facade
+//
+// A real link around the poster, upgraded to an inline iframe by
+// src/behaviours/media-video.js. Everything here has to read as pressable
+// before that script runs, because without it the link is the only way to
+// watch the video.
+
+.sd-media-video__facade {
+    align-items: center;
+    display: flex;
+    height: 100%;
+    justify-content: center;
+    position: relative;
+    width: 100%;
+}
+
+.sd-media-video__poster {
+    height: 100%;
+    inset: 0;
+    object-fit: cover;
+    position: absolute;
+    width: 100%;
+}
+
+.sd-media-video__play {
+    align-items: center;
+    background-color: var(--sd-primary-60);
+    border-radius: var(--sd-radius-pill);
+    color: var(--sd-neutral-10);
+    display: flex;
+    height: $play-badge;
+    justify-content: center;
+    position: relative;
+    width: $play-badge;
+}
+
+// The badge is the target, so it moves rather than the whole poster. Undrawn in
+// Figma — see the header. The transition is dropped entirely under reduced
+// motion rather than shortened, because there is nothing here worth animating.
+.sd-media-video__facade:hover .sd-media-video__play,
+.sd-media-video__facade:focus-visible .sd-media-video__play {
+    background-color: var(--sd-primary-70);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .sd-media-video__play {
+        transition: background-color 150ms ease;
+    }
+}
+
+// The ring is drawn *inside* the box, and in two tones. Both are forced.
+//
+// Inside, because .sd-media-video__player sets overflow: hidden — which the
+// square poster and the swapped-in iframe depend on for their rounded corners,
+// so it stays — and the facade fills the player exactly. The previous
+// `outline-offset: 3px` therefore put the whole ring outside the parent's clip
+// rect and it never painted, on any surface: focus was carried only by the
+// badge's Primary/60 -> Primary/70 shift, which is a 1.39:1 change. A negative
+// offset keeps the ring within the border box, where nothing clips it.
+//
+// Two tones, because this ring lands on a poster photograph rather than on the
+// band, so no single colour can be measured against the surface the editor
+// picked. Neutral/10 and Primary/80 are 12.16:1 against each other, which holds
+// on White, Neutral/20, Primary/20 and Primary/80 alike, so one of the two
+// bands always reads whatever the photograph does. The old --sd-primary-60 was
+// 1.78:1 on the dark band — the same figure that suppresses the gradient above
+// — against the 3:1 that WCAG 1.4.11 and 2.4.11 ask for.
+.sd-media-video__facade:focus-visible {
+    outline: 3px solid var(--sd-neutral-10);
+    outline-offset: -3px;
+}
+
+// Both bands are drawn here rather than on the facade itself, because the poster
+// is an absolutely positioned child: measured in Chromium, it paints over its
+// parent's background *and* over its parent's outline, so a ring on the facade
+// showed only where the poster failed to load — 3px of Neutral/10 on the dark
+// gallery, and nothing at all on the band whose poster resolved. A pseudo-element
+// comes after the poster in tree order, so it paints above it; it has no children
+// of its own, so nothing can cover its inset shadow in turn. The outline above is
+// kept because it is the same colour in the same place, so it costs nothing and
+// still carries focus in forced-colours mode, where box-shadow is dropped.
+.sd-media-video__facade:focus-visible::after {
+    border: 3px solid var(--sd-neutral-10);
+    border-radius: var(--sd-media-video-radius);
+    box-shadow: inset 0 0 0 3px var(--sd-primary-80);
+    content: "";
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+}
+
+// The iframe src/behaviours/media-video.js swaps in for the facade on click.
+// It inherits the player box, so it needs nothing but its own size and no
+// border.
+.sd-media-video__frame {
+    border: 0;
+    display: block;
+    height: 100%;
+    width: 100%;
+}
+
+.sd-media-video__play-icon {
+    // The triangle is optically centred by nudging it off the circle's middle,
+    // which is what Figma draws: the badge is round, the glyph is not.
+    height: auto;
+    margin-left: 0.15em;
+    width: $play-icon;
+}
+
+// -- Transcript
+//
+// A native disclosure. Closed by default because the video is the content and
+// the transcript is the alternative to it, but it is real text in the page
+// either way — nothing here hides it from a search engine or a find-in-page.
+
+.sd-media-video__transcript {
+    max-width: $player-centered;
+    width: 100%;
+}
+
+.sd-media-video__transcript-summary {
+    @include type.list-text("large", $sd-font-weight-bold);
+
+    color: var(--sd-section-accent);
+    cursor: pointer;
+}
+
+// The section accent rather than a named ramp step, for the same reason the
+// heading reads it: --sd-primary-60 is 1.78:1 on Primary/80, well under the 3:1
+// of WCAG 1.4.11 / 2.4.11. Nothing clips this one — the disclosure sits outside
+// the player — so it stays an outward ring, and the accent resolves to
+// Primary/80 on the three light surfaces (12.16:1 on White, 11.36:1 on
+// Neutral/20, 10.20:1 on Primary/20) and to Secondary/40 on the dark band,
+// where it measures 7.28:1.
+.sd-media-video__transcript-summary:focus-visible {
+    outline: 2px solid var(--sd-section-accent);
+    outline-offset: 2px;
+}
+
+// pre-line, because the model asks editors to start each speaker on a new line
+// and that is the whole of the formatting the field carries.
+.sd-media-video__transcript-body {
+    @include type.paragraph("medium");
+
+    margin-top: layout.space(12);
+    white-space: pre-line;
+}
+
+// -- Centered
+//
+// One 800px player under a centred header, with the lockup over its top-right
+// corner.
+
+.sd-media-video--centered .sd-media-video__player {
+    --sd-media-video-radius: var(--sd-radius-card-large);
+
+    aspect-ratio: 16 / 9;
+    box-shadow: var(--sd-shadow-primary-medium-10);
+    max-width: $player-centered;
+
+    @media #{type.$desktop-query} {
+        box-shadow: var(--sd-shadow-primary-medium-30);
+    }
+}
+
+// Figma insets it 15/15 at mobile and 37/25 at desktop; those are snapped to
+// the spacing scale, which is within 3px at both viewports. The width is a
+// percentage with the drawn size as a ceiling, so the lockup keeps its share of
+// a narrow poster instead of swallowing it.
+.sd-media-video__badge {
+    height: auto;
+    max-width: 151px;
+    position: absolute;
+    right: layout.space(16);
+    top: layout.space(16);
+    width: 44%;
+
+    @media #{type.$desktop-query} {
+        max-width: 364px;
+        right: layout.space(24);
+        top: layout.space(40);
+    }
+}
+
+.sd-media-video--centered .sd-media-video__play {
+    @media #{type.$desktop-query} {
+        height: $play-badge-large;
+        width: $play-badge-large;
+    }
+}
+
+.sd-media-video--centered .sd-media-video__play-icon {
+    @media #{type.$desktop-query} {
+        width: $play-icon-large;
+    }
+}
+
+// -- Gallery
+//
+// Two across at desktop, stacked at mobile. The grid is 1040 wide in Figma,
+// which is wider than the 960 container — a contained section holds it to 960
+// and the tiles scale, which is the behaviour the fluid mobile frame implies
+// anyway.
+
+.sd-media-video--gallery .sd-media-video__heading {
+    @include type.title("large");
+}
+
+// padding: 0 alongside list-style: none, because the UA stylesheet's 40px
+// padding-inline-start is what pushed the tiles 40px right of the heading and
+// left the columns at 440px instead of the (960 - 40) / 2 = 460 the grid is
+// meant to compute. Same pair as every other list in this tree.
+.sd-media-video__grid {
+    display: grid;
+    gap: layout.space(24);
+    list-style: none;
+    margin-inline: auto;
+    max-width: $gallery-grid;
+    padding: 0;
+    width: 100%;
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(40);
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.sd-media-video--gallery .sd-media-video__player {
+    aspect-ratio: 16 / 9;
+}
+
+// -- Testimonial
+//
+// A 9:16 player: under the header at mobile, beside it at desktop with the text
+// column offset upward against the vertically centred video.
+
+.sd-media-video--testimonial .sd-media-video__player {
+    aspect-ratio: 9 / 16;
+    box-shadow: var(--sd-shadow-neutral-light-10);
+    max-width: $player-testimonial-mobile;
+
+    @media #{type.$desktop-query} {
+        box-shadow: var(--sd-shadow-neutral-light-30);
+        max-width: $player-testimonial;
+    }
+}
+
+.sd-media-video--testimonial {
+    @media #{type.$desktop-query} {
+        align-items: center;
+        flex-direction: row;
+        gap: layout.space(80);
+        justify-content: center;
+    }
+}
+
+.sd-media-video--testimonial .sd-media-video__header {
+    @media #{type.$desktop-query} {
+        // Figma draws 64px. The scale's nearest step is 60, and a 4px
+        // difference in an optical offset is not worth an off-scale value.
+        max-width: $testimonial-text;
+        padding-bottom: layout.space(60);
+    }
+}
+
+// The two runs sit on one line at desktop in this treatment only, which is the
+// single exception to the stacked heading above.
+.sd-media-video--testimonial .sd-media-video__heading {
+    @media #{type.$desktop-query} {
+        column-gap: layout.space(8);
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+
+// An explicit width, not `auto`. As a row item this column shrink-wraps its
+// max-content width, and the player's own `width: 100%` contributes nothing to
+// that, so the only thing sizing it was the transcript summary's text — 169.875
+// wide against the drawn 340, and editing "Read the transcript" resized the
+// video. flex-shrink: 0 keeps it at 340 while the text column absorbs the 7px
+// the 547 + 80 + 340 row runs over the 960 container.
+.sd-media-video--testimonial .sd-media-video__media {
+    @media #{type.$desktop-query} {
+        flex: 0 0 auto;
+        width: $player-testimonial;
+    }
+}

@@ -234,6 +234,41 @@ $sd-radius-tag: 4px;
 $sd-radius-field: 8px;
 $sd-radius-pill: 9999px; // Figma uses 150px on a 44px control — i.e. fully round
 
+// Container corners. Figma publishes no radius variables, so like the spacing
+// scale these are measured off the section frames rather than read from the
+// published styles — which is why the original token extraction, which read only
+// published styles, missed them entirely.
+//
+// They exist because the gap between `field` (8px) and `pill` was doing real
+// damage: eight sections draw a container corner between 12 and 24px, and with
+// nothing to name they split two ways. Six used `--sd-radius-field` as a
+// stand-in and flagged it UNRESOLVED, rendering an 8px corner where the design
+// draws 20; three wrote a raw local Sass value instead, which is the rule 1
+// violation the guard reports. Neither is wrong given a missing token, and both
+// stop being necessary now.
+//
+// Graded rather than semantic, matching $sd-title-scale's naming, because the
+// same value serves different roles: 12px is a mobile card, a column image and
+// the CTA banner pill, so naming it after any one of those would mislead. There
+// is deliberately no unmodified `$sd-radius-card` — small and large carry most
+// of the library and picking either as "the" default would be arbitrary.
+//
+// Measured sources, so a designer can confirm or correct each step:
+//   small  12px — Media / Multicolumn column images and mobile framed rows,
+//                 Media / Content+Media mobile card, Media / Video Gallery and
+//                 Testimonial players, Trust / Team mobile thumbnail,
+//                 Text / Comparison tinted column, Promotion / CTA Banner
+//   medium 16px — Media / Multicolumn desktop framed tiles, Text / Disclosure
+//                 mobile tab cards
+//   large  20px — Media / Multicolumn cards, Media / Content+Media images and
+//                 desktop card, Media / Video Centered player, Trust / Team
+//                 Stacked Cards, Text / Comparison panels
+//   xlarge 24px — Media / Tiles, the Image Right photo (Image Left is a circle)
+$sd-radius-card-small: 12px;
+$sd-radius-card-medium: 16px;
+$sd-radius-card-large: 20px;
+$sd-radius-card-xlarge: 24px;
+
 $sd-control-height-large: 54px;
 $sd-control-height-medium: 44px;
 $sd-control-height-small: 38px;

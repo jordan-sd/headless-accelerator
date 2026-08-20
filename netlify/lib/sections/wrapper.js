@@ -14,7 +14,7 @@
 //
 // =============================================================================
 
-import { attrs, classNames, escapeHtml, inspect } from '../html.js'
+import { attrs, classNames, escapeHtml, inspect, variant } from '../html.js'
 import { renderComponent } from './registry.js'
 
 const SURFACES = {
@@ -37,9 +37,14 @@ const WIDTHS = {
   'Full Bleed': 'full'
 }
 
-function modifier (map, value, fallback) {
-  return map[value] || fallback
-}
+// `variant` rather than `map[value] || fallback`. The plain form reads the
+// prototype chain, so `surface: 'constructor'` returned a function instead of
+// undefined, the `||` never fired, and this — the wrapper every section on every
+// page goes through — emitted
+// `class="sd-section sd-section--function Object() { [native code] } …"`,
+// injecting spaces and braces into a class attribute without passing
+// safeClassList. See the note on `variant` in ../html.js.
+const modifier = variant
 
 export function renderSection (section, ctx) {
   const id = section.sys?.id
@@ -54,9 +59,9 @@ export function renderSection (section, ctx) {
   // empty band of padding and background on the page.
   if (!children) return ''
 
-  const surface = modifier(SURFACES, section.surface, 'white')
-  const spacing = modifier(SPACING, section.spacing, 'medium')
-  const width = modifier(WIDTHS, section.width, 'contained')
+  const surface = modifier(SURFACES, section.surface, 'White')
+  const spacing = modifier(SPACING, section.spacing, 'Medium')
+  const width = modifier(WIDTHS, section.width, 'Contained')
 
   const classes = classNames(
     'sd-section',

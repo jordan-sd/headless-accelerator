@@ -1,0 +1,310 @@
+// =============================================================================
+// Text / Disclosure
+// =============================================================================
+//
+// Figma: Text / Accordion (3343:4623) and Text / Tabs (2468:11557). One
+// renderer, one DOM, one enum — `presentation` flips layout, chrome and ink.
+//
+// No surface and no vertical padding here. The accordion frame sits on
+// Primary/10 and the tabs frame on Neutral/10, but both are the band the
+// `section` wrapper paints and an editor picks (Brand Tint, White), and the
+// 60/240 and 40/16 frame padding is the wrapper's spacing plus its container.
+// The two SECTION swatch backdrops in Figma (Accent/80, Accent/90) are library
+// chrome and are not shipped at all.
+//
+// Colours go through local custom properties rather than straight into the
+// declarations, so the dark band can restate four values in one place instead
+// of every rule needing a `.sd-section--dark` twin. Figma draws neither section
+// on a dark band, so those four are this file's decision, marked below.
+//
+// =============================================================================
+
+@use "../theme/tokens" as *;
+@use "../foundation/type" as type;
+@use "../foundation/layout" as layout;
+
+// Tab bar geometry, measured off 2464:10343. Label line-height 22 + 8 gap +
+// 6 indicator = the 36px tab height Figma draws.
+$tab-indicator-height: 6px;
+$tab-indicator-gap: 8px;
+
+.sd-text-disclosure {
+    // Labels and chevrons.
+    --sd-disclosure-ink: var(--sd-neutral-100);
+    // Panel copy. Accordion overrides it; tabs keeps the label ink.
+    --sd-disclosure-body-ink: var(--sd-disclosure-ink);
+    // Accordion rules.
+    --sd-disclosure-rule: var(--sd-neutral-40);
+    // Tabs: the mobile card fill and the desktop tab track, one value in Figma.
+    --sd-disclosure-fill: var(--sd-neutral-30);
+
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(32);
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(40);
+    }
+}
+
+// Not drawn in Figma. Neutral/100 ink and a Neutral/40 rule are both invisible
+// on the dark band, so the four values invert. Neutral/20 rather than /10 for
+// panel copy keeps the body subordinate to its label, which is the relationship
+// the accordion's Neutral/70 expresses on a light surface.
+.sd-section--dark .sd-text-disclosure {
+    --sd-disclosure-ink: var(--sd-neutral-10);
+    --sd-disclosure-body-ink: var(--sd-neutral-20);
+    --sd-disclosure-rule: var(--sd-primary-60);
+    --sd-disclosure-fill: var(--sd-primary-70);
+}
+
+// -- Title
+//
+// Accordion only in the design; the field is optional and both tabs frames
+// leave it empty. Figma specifies Primary/80, which is the dark band's own
+// background — reading the surface accent instead keeps it legible wherever the
+// section is dropped, and resolves to exactly Primary/80 on the other three.
+//
+// title/xl has no published mobile pair, so mobile names title/large explicitly
+// rather than falling back to a 48px heading on a phone.
+.sd-text-disclosure__title {
+    color: var(--sd-section-accent);
+    text-align: center;
+    @include type.title("xl", $mobile-step: "large");
+}
+
+// -- List and item
+//
+// The item box is what makes one DOM serve both presentations: it is a card on
+// mobile tabs, a ruled block in the accordion, and `display: contents` on the
+// desktop tab bar so its heading and panel become siblings in the bar's own
+// flex flow.
+.sd-text-disclosure__list {
+    display: flex;
+    flex-direction: column;
+}
+
+.sd-text-disclosure__item {
+    display: flex;
+    flex-direction: column;
+}
+
+// -- Trigger
+//
+// A button, because it acts rather than navigates. `text-align: left` and the
+// zeroed chrome are the browser's button defaults being undone; the type comes
+// from the presentation, since the two designs disagree about weight and scale.
+.sd-text-disclosure__trigger {
+    align-items: center;
+    background: none;
+    border: 0;
+    color: var(--sd-disclosure-ink);
+    display: flex;
+    gap: layout.space(16);
+    padding: 0;
+    text-align: left;
+    width: 100%;
+}
+
+.sd-text-disclosure__label {
+    flex: 1 1 auto;
+}
+
+// One glyph for both states. The rotation is covered by the reset's
+// prefers-reduced-motion block, which clamps every transition-duration.
+.sd-text-disclosure__chevron {
+    flex: 0 0 20px;
+    height: 20px;
+    transition: transform 0.2s ease;
+    width: 20px;
+}
+
+.sd-text-disclosure__trigger[aria-expanded="true"] .sd-text-disclosure__chevron {
+    transform: rotate(180deg);
+}
+
+.sd-text-disclosure__panel {
+    color: var(--sd-disclosure-body-ink);
+    @include type.paragraph("large");
+}
+
+// =============================================================================
+// Presentation: Accordion
+// =============================================================================
+//
+// A 1px rule above every item plus one closing rule under the last, which is
+// the sequence 3343:4654 draws. The rule is the item's own top border and the
+// closing one is the list's bottom border, so the open item's panel sits inside
+// its pair of rules rather than between them.
+//
+// Figma gives the rules a pill radius; on a 1px line that is not observable, so
+// it is not reproduced.
+
+.sd-text-disclosure--accordion {
+    gap: layout.space(40);
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(60);
+    }
+}
+
+.sd-text-disclosure--accordion .sd-text-disclosure__list {
+    border-bottom: 1px solid var(--sd-disclosure-rule);
+    gap: layout.space(16);
+    padding-bottom: layout.space(16);
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(20);
+        padding-bottom: layout.space(20);
+    }
+}
+
+// The padding is the gap between the rule and the label the frame gap draws;
+// the list gap supplies the matching space above the rule.
+.sd-text-disclosure--accordion .sd-text-disclosure__item {
+    border-top: 1px solid var(--sd-disclosure-rule);
+    gap: layout.space(16);
+    padding-top: layout.space(16);
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(20);
+        padding-top: layout.space(20);
+    }
+}
+
+.sd-text-disclosure--accordion .sd-text-disclosure__trigger {
+    @include type.paragraph("large");
+}
+
+.sd-text-disclosure--accordion .sd-text-disclosure__panel {
+    --sd-disclosure-body-ink: var(--sd-neutral-70);
+
+    padding-inline: layout.space(12);
+
+    @media #{type.$desktop-query} {
+        padding-inline: layout.space(20);
+    }
+}
+
+.sd-section--dark .sd-text-disclosure--accordion .sd-text-disclosure__panel {
+    --sd-disclosure-body-ink: var(--sd-neutral-20);
+}
+
+// =============================================================================
+// Presentation: Tabs
+// =============================================================================
+//
+// Below 1080px: filled cards, stacked, behaving as an accordion — which is what
+// 2954:1567 draws. Above it: a horizontal bar of labels with one shared panel
+// underneath, from 2464:10343.
+
+.sd-text-disclosure--tabs .sd-text-disclosure__list {
+    gap: layout.space(12);
+}
+
+.sd-text-disclosure--tabs .sd-text-disclosure__item {
+    background-color: var(--sd-disclosure-fill);
+    // The 16px the tabs mobile card draws: --sd-radius-card-medium.
+    border-radius: var(--sd-radius-card-medium);
+    gap: layout.space(16);
+    padding: layout.space(16) layout.space(24);
+}
+
+.sd-text-disclosure--tabs .sd-text-disclosure__trigger {
+    @include type.list-text("large", $sd-font-weight-bold);
+}
+
+// -- Desktop: the tab bar
+//
+// `display: contents` lifts each item's heading and panel into the list's own
+// flex flow, so `order` can group every heading onto the first line and drop
+// every panel below. The list's ::after is a flexible spacer carrying the
+// Neutral/30 track across whatever width the labels leave over — Figma draws
+// the track full width with the labels left-justified against it.
+//
+// Only a plain unsemantic <div> is given `display: contents`; the heading,
+// button and panel keep their own boxes and their own roles.
+@media #{type.$desktop-query} {
+    .sd-text-disclosure--tabs .sd-text-disclosure__list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0;
+    }
+
+    .sd-text-disclosure--tabs .sd-text-disclosure__item {
+        background-color: transparent;
+        border-radius: 0;
+        display: contents;
+        padding: 0;
+    }
+
+    .sd-text-disclosure--tabs .sd-text-disclosure__heading {
+        order: 1;
+        padding-bottom: $tab-indicator-gap + $tab-indicator-height;
+        padding-inline: layout.space(20);
+        position: relative;
+    }
+
+    // The track under one tab, and the active indicator that replaces it. Figma
+    // shows no indicator on an inactive tab, but the track runs under it — same
+    // 6px bar, Neutral/30 instead of the label ink.
+    //
+    // Square ends, deliberately. Figma draws the track as ONE continuous
+    // 960x6 rectangle with the active bar over it, where this builds it from
+    // one segment per tab plus a spacer. The segments are exactly adjacent, so
+    // squaring them tiles into the same unbroken rule; with a pill radius on
+    // each, two rounded ends meeting left a ~3px lens of surface colour at
+    // every tab boundary — visible at 100% as notches in the grey rule. Only
+    // the active indicator keeps the pill, because it is the one bar Figma
+    // draws as a rounded shape in its own right. Tiling rather than one
+    // absolute full-width element is what keeps this correct when the labels
+    // wrap to a second row.
+    .sd-text-disclosure--tabs .sd-text-disclosure__heading::after {
+        background-color: var(--sd-disclosure-fill);
+        bottom: 0;
+        content: "";
+        height: $tab-indicator-height;
+        left: 0;
+        position: absolute;
+        right: 0;
+    }
+
+    .sd-text-disclosure--tabs .sd-text-disclosure__item--open .sd-text-disclosure__heading::after {
+        background-color: var(--sd-disclosure-ink);
+        border-radius: var(--sd-radius-pill);
+    }
+
+    // The rest of the track. `align-self: flex-end` lands it on the bottom edge
+    // of the 36px tab line, flush with every tab's own bar.
+    .sd-text-disclosure--tabs .sd-text-disclosure__list::after {
+        align-self: flex-end;
+        background-color: var(--sd-disclosure-fill);
+        content: "";
+        flex: 1 1 0;
+        height: $tab-indicator-height;
+        min-width: 0;
+        order: 1;
+    }
+
+    // Tabs hug their labels, so the label stops growing and the chevron — which
+    // the tab bar does not draw — goes away.
+    .sd-text-disclosure--tabs .sd-text-disclosure__trigger {
+        width: auto;
+    }
+
+    .sd-text-disclosure--tabs .sd-text-disclosure__label {
+        flex: 0 0 auto;
+    }
+
+    .sd-text-disclosure--tabs .sd-text-disclosure__chevron {
+        display: none;
+    }
+
+    // One shared panel below the bar. With JavaScript off every panel is open
+    // and they stack down the page under the track, which reads correctly.
+    .sd-text-disclosure--tabs .sd-text-disclosure__panel {
+        order: 2;
+        padding-top: layout.space(24);
+        width: 100%;
+    }
+}

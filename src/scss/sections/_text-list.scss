@@ -1,0 +1,200 @@
+// =============================================================================
+// Text / List
+// =============================================================================
+//
+// Figma: Text / List (2736:3088) — four plain FRAMEs, List-Numbers and
+// List-Icons at 1440 and at 393. Not a component set, so there is no Device
+// axis and no published responsive behaviour: the value swaps below are authored
+// from the two drawn widths at the type breakpoint, because that is the only
+// breakpoint the foundation publishes and the type steps change there too.
+//
+// Nothing reflows between the two widths. The row stays a row at 393 — the
+// marker never stacks above the text — so this is four scalars plus the marker
+// size, and no structural media query.
+//
+// Measured (desktop / mobile):
+//   row -> row      40 / 32      marker -> text  24 / 16
+//   title -> body    8 /  8      marker box      56 / 48 numbers, 64 / 48 icons
+//
+// Every text style is the same token step at both viewports — title/medium on
+// the numeral, title/small on the row heading, paragraph/large on the copy — and
+// each one's published pair is exactly what Figma draws, so the type is
+// responsive for free and there is no per-element media query for it.
+//
+// No background and no vertical padding here. Figma paints the band Neutral/10
+// and pads it 80/60, but the surface, the vertical rhythm and the 960px content
+// width all belong to the `section` wrapper and are an editor's choice — which
+// is why this file sets none of them.
+//
+// Also not implemented: the icon glyph's --sd-primary-80 fill. The row icon is a
+// Contentful asset drawn as an <img>, and an <img> cannot be recoloured from
+// CSS, so the colour lives in the uploaded SVG. Same arrangement as
+// Media / Tiles.
+//
+// The consequence, and it is an editorial rule rather than a stylesheet one: an
+// icon authored the way Figma specifies it — every vector filled Primary/80,
+// #2e1b98 — is #2e1b98 on #2e1b98 on the Dark surface, i.e. invisible. Nothing
+// in this file can fix that. An <img> takes no `fill` and no `color` from CSS,
+// and a filter or a blend mode that lightened it would also wreck any
+// multi-colour or photographic asset an editor uploads. So an Icons row on a
+// Dark band needs a light icon asset uploaded for it; that is written up for
+// editors in docs/text-list-usage.md.
+//
+// =============================================================================
+
+@use "../foundation/type" as type;
+@use "../foundation/layout" as layout;
+
+// The marker is a fixed, non-shrinking box and the text column takes the
+// remainder, which is what the drawn row widths confirm:
+//   desktop numbers  960 - 56 - 24 = 880
+//   desktop icons    960 - 64 - 24 = 872
+//   mobile both      361 - 48 - 16 = 297
+$marker-size-mobile: 48px;
+$number-size-desktop: 56px;
+$icon-size-desktop: 64px;
+
+.sd-text-list {
+    // Body copy ink, so the dark surface can invert it in one place below
+    // rather than in every rule that needs it.
+    --sd-text-list-ink: var(--sd-neutral-100);
+}
+
+.sd-section--dark .sd-text-list {
+    --sd-text-list-ink: var(--sd-neutral-10);
+}
+
+// -- Rows
+//
+// <ol> in the Numbers variant and <ul> in Icons, so one selector covers both.
+.sd-text-list__items {
+    @include layout.stack(32);
+
+    list-style: none;
+    padding: 0;
+    width: 100%;
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(40);
+    }
+}
+
+// Figma sets the row's cross-axis to CENTER, but a one-line marker beside a
+// two-element text column centres the pill against the whole block. flex-start
+// is what the frames actually draw: the pill's top edge lines up with the row
+// heading's.
+.sd-text-list__item {
+    align-items: flex-start;
+    display: flex;
+    gap: layout.space(16);
+    width: 100%;
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(24);
+    }
+}
+
+// -- Numbers marker
+//
+// The numeral is visible text rather than a ::marker because it carries its own
+// fill on its own pill. Figma draws 12px of padding inside a 56px box around a
+// 38px-tall line, which is centring expressed as padding — so it is centred
+// here instead, and the box holds its drawn size at any digit width.
+//
+// Secondary/20 behind Secondary/50 is a self-contained chip: it carries the same
+// pair on every surface an editor can pick, so it names its ramp steps directly
+// instead of reading --sd-section-accent, and needs no dark override.
+//
+// FLAG, inherited from the design source rather than introduced here: that pair
+// measures 1.97:1, so the numeral misses WCAG's 3:1 large-text floor even at
+// 32px/700. It reproduces Figma (2736:3088) exactly, which is why it is left
+// alone — snapping to a darker step to make the number pass would be a silent
+// redesign of a drawn colour, and this project does not pick the nearest token
+// when the spec named one. It is a question for the designer, and the fix is a
+// change in the design source, not in this file.
+.sd-text-list__number {
+    @include type.title("medium");
+
+    align-items: center;
+    background-color: var(--sd-secondary-20);
+    border-radius: var(--sd-radius-pill);
+    color: var(--sd-secondary-50);
+    display: flex;
+    flex: none;
+    height: $marker-size-mobile;
+    justify-content: center;
+    width: $marker-size-mobile;
+
+    @media #{type.$desktop-query} {
+        height: $number-size-desktop;
+        width: $number-size-desktop;
+    }
+}
+
+// -- Icons marker
+//
+// No background and no radius are drawn. The artwork is smaller than the box
+// and centred in it (49x59, 53x61, 62x46 inside 64px at desktop), i.e. the icon
+// component carries its own internal padding — so the box adds none and the
+// asset fills it, letting its own viewBox hold the inset.
+.sd-text-list__icon {
+    display: flex;
+    flex: none;
+    height: $marker-size-mobile;
+    width: $marker-size-mobile;
+
+    @media #{type.$desktop-query} {
+        height: $icon-size-desktop;
+        width: $icon-size-desktop;
+    }
+}
+
+.sd-text-list__icon-image {
+    height: 100%;
+    object-fit: contain;
+    width: 100%;
+}
+
+// -- Text column
+//
+// min-width: 0 so a long unbroken word shrinks the column rather than pushing
+// the row past the container. Figma's CENTER cross-axis is overridden by both
+// children being STRETCH, so this stretches — do not centre it.
+.sd-text-list__text {
+    @include layout.stack(8);
+
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+// title/small resolves 24/30 -> 20/26 across the mixin's own breakpoint, which
+// is both drawn sizes. Figma specifies Primary/80, which is also the dark
+// band's own background, so this reads the surface accent instead — it resolves
+// to exactly Primary/80 on the surfaces the design draws.
+.sd-text-list__title {
+    @include type.title("small");
+
+    color: var(--sd-section-accent);
+}
+
+// Restated at (0,2,0), and load-bearing rather than defensive.
+// components/_section.scss inverts the dark band's ink with
+// `.sd-section--dark :is(h1,…,h6)` at (0,1,1). The row heading is an <h3>, so
+// the accent declared above at (0,1,0) loses to it and the heading paints
+// Neutral/10: declaring the accent alone is a silent no-op on this surface. The
+// cost is not cosmetic — the body copy inverts to Neutral/10 too, so heading and
+// copy both land on #ffffff and the two tiers the light surfaces draw
+// (#2e1b98 heading over #28272a body) collapse into one. This rule buys the
+// heading back its accent, Secondary/40 on the dark band. Same override as
+// _media-tiles, _media-multicolumn, _media-video, _text-comparison,
+// _text-header-subhead and _trust-team.
+.sd-section--dark .sd-text-list__title {
+    color: var(--sd-section-accent);
+}
+
+// paragraph/large resolves 18/26 -> 16/24, again both drawn sizes.
+.sd-text-list__body {
+    @include type.paragraph("large");
+
+    color: var(--sd-text-list-ink);
+}

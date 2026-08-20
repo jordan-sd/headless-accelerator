@@ -47,6 +47,28 @@ export function classNames (...names) {
   return names.filter(Boolean).join(' ')
 }
 
+// Maps an editorial enum value to a CSS modifier, for every section that turns a
+// Contentful enum into a class. Use this rather than `MAP[value] || MAP[default]`.
+//
+// The plain-lookup form reads the prototype chain, so a value that happens to
+// name an Object.prototype member returns a function instead of undefined and the
+// `||` never fires. Measured through the section wrapper:
+//
+//   surface: 'White'        -> class="sd-section sd-section--white …"
+//   surface: 'constructor'  -> class="sd-section sd-section--function Object() { [native code] } …"
+//   surface: '__proto__'    -> class="sd-section sd-section--[object Object] …"
+//   surface: 'toString'     -> class="sd-section sd-section--function toString() { [native code] } …"
+//
+// That is spaces, parens and braces injected straight into a class attribute,
+// bypassing safeClassList. It is not an XSS route on its own — the payload is
+// fixed prototype text an author cannot choose, and the content types validate
+// these fields with `in` — but "the field validation upstream happens to save us"
+// is not the guarantee this file is supposed to provide, and a relaxed validation
+// or an API write that skips it removes the only thing standing in the way.
+export function variant (map, value, fallback) {
+  return Object.hasOwn(map, value) ? map[value] : map[fallback]
+}
+
 // Renders an attribute map, skipping null/undefined/false so a caller can write
 // attrs({ 'aria-current': isCurrent && 'page' }). `true` renders as a bare
 // boolean attribute. Values are always escaped; keys are allowlisted, because an
