@@ -34,17 +34,6 @@ function renderContext () {
   }
 }
 
-// The SEO text block sits below the page content and is plain copy, not a
-// section, so it is rendered here rather than through the registry.
-function renderSeoText (page) {
-  const seo = page?.seoText
-  if (!seo?.copy) return ''
-
-  return `<section class="sd-section sd-section--white sd-section--space-small sd-seo-text" aria-label="${escapeHtml(seo.title || 'More information')}">
-      <div class="sd-section__inner sd-container sd-rich-text">${escapeHtml(seo.copy)}</div>
-    </section>`
-}
-
 function errorDocument (status, statusText, settings) {
   const main = `<section class="sd-section sd-section--white sd-section--space-xlarge">
       <div class="sd-section__inner sd-container">
@@ -98,7 +87,7 @@ export default async (request) => {
     }
 
     const ctx = renderContext()
-    const main = renderSections(result.page.sectionsCollection?.items, ctx) + renderSeoText(result.page)
+    const main = renderSections(result.page.sectionsCollection?.items, ctx)
 
     const body = renderDocument({
       page: result.page,

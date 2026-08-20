@@ -26,7 +26,6 @@ export function buildPageQuery () {
           slug
           seoTitle
           seoDescription
-          seoText { title copy }
           sectionsCollection(limit: 25) {
             items {
               sys { id }

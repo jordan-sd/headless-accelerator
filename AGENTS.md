@@ -116,8 +116,17 @@ The Contentful space is on the free plan: **25 content types, space-wide.** This
 is a real constraint on Phase 3, not a footnote, and it is the first thing to
 check before modelling anything.
 
-Currently used (8): `migrationState`, `navigationMenu`, `page`, `section`,
-`seoText`, `siteSettings`, `textContent`, `textHeaderSubhead`. **17 free.**
+Live in `master`: **21 of 25**, with 4 free — see "Phase 3 status" below for the
+full allocation. Migrations 21-48 are applied; 49 is pending.
+
+`seoText` was removed by `49_seoTextRemoval.js`, which takes the space to **20 of
+25 once applied**. It existed because the old architecture rendered every
+component client-side, so it was the one block a crawler could see in the server
+response. Under edge SSR every section is server-rendered and the reason is gone;
+`page.seoTitle` and `page.seoDescription` remain, since those are the actual
+`<meta>` fields. A closing block of copy is now a `textContent` section placed
+last, which gets rich text and the section wrapper's surface and spacing rather
+than a plain Text field escaped into a rich-text container.
 
 Check before you model:
 

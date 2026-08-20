@@ -162,11 +162,3 @@ $spacing: (
     z-index: 0;
 }
 
-// -- SEO text
-//
-// Small print below the page content: present for crawlers and readers who want
-// it, visually subordinate to everything above.
-.sd-seo-text {
-    color: var(--sd-neutral-70);
-    @include type.paragraph("small");
-}
