@@ -1,0 +1,740 @@
+// =============================================================================
+// Trust / Team
+// =============================================================================
+//
+// Figma: Trust / Team (2297:986) — ten plain frames, five layouts x two
+// viewports. Not a component set: `componentPropertyDefinitions` is null and
+// every child returns null for `variantProperties`, so nothing in the file
+// publishes a breakpoint. The desktop/mobile switch is authored here at
+// type.$desktop-query (1080px), which is where the type system already swaps its
+// own pairs — the layouts and the type steps change together in the drawings, so
+// one breakpoint serves both. That is this file's decision, not a Figma fact.
+//
+// The layout itself is an editorial choice (the `layout` field), never a
+// breakpoint, so the five modifiers below are discrete and all five reflow.
+//
+// One member DOM, five arrangements
+// ---------------------------------
+// Every layout renders the same card — headshot, name, role, optional link —
+// and differs only in avatar size, direction, chrome and type step. Those four
+// things are what the modifiers set. Avatar size, radius and shadow travel as
+// custom properties so a layout declares them once on its root rather than
+// restating the avatar rule five times.
+//
+// Measured gaps (desktop / mobile):
+//   Horizontal Scroll  header->carousel 60/40  heading->sub 24/16  cards 40/12
+//   Stacked Simple     header->list     60/32  heading->sub 20/16  rows  48/32
+//   Two Column         columns          60/40  avatar->text 24/24
+//   Stacked Cards      header->list     48/32  cards        32/20
+//   Three Column       header->list     60/40  columns      60/40  card 24/16
+//
+// No background and no vertical padding here: the surface, the band spacing and
+// the content width belong to the `section` wrapper and to the editor who picks
+// them. Figma paints Secondary/10 behind Horizontal Scroll and Stacked Cards and
+// Neutral/10 behind the other three; that is a wrapper setting on the entry.
+//
+// Not implemented, and why — see the renderer header for the content-model
+// reason:
+//   * The multi-line bio (Stacked Simple, Two Column, Three Column), the five
+//     "Label: value" meta pairs and the pull quote (Stacked Cards). `mediaItem`
+//     has one text field and this section spends it on the role.
+//   * The Read more / Read less control, which exists only to expand that bio.
+//   * The Tag on Three Column cards — no field carries its label.
+//
+// =============================================================================
+
+@use "../theme/tokens" as *;
+@use "../foundation/type" as type;
+@use "../foundation/layout" as layout;
+
+// Figma draws these at fixed pixel sizes rather than as a proportion of the
+// column, so they are literal here. Stated as variables because the Horizontal
+// Scroll row has to keep adding up: 4 x 255 + 3 x 40 = 1140, the drawn track.
+$avatar-horizontal-desktop: 255px;
+$avatar-horizontal-mobile: 160px;
+$avatar-two-column-desktop: 280px;
+$avatar-two-column-mobile: 200px;
+$avatar-three-column-desktop: 240px;
+$avatar-stacked-desktop: 160px;
+$avatar-small: 100px;
+
+// Stacked Cards' desktop thumbnail is the one non-square image in the section.
+$card-thumb-width: 200px;
+$card-thumb-height: 228px;
+
+$arrow-size: 40px;
+$arrow-icon-size: 32px;
+$dot-size: 8px;
+$chevron-size: 20px;
+
+// -- Root
+//
+// `--sd-trust-team-ink` is the body colour for roles and meta, which Figma
+// specifies as Neutral/100. It is a custom property rather than a direct token
+// so the dark surface can invert it in one place instead of every rule that
+// reads it — the same reason `--sd-section-accent` exists on the wrapper.
+
+.sd-trust-team {
+    --sd-trust-team-ink: var(--sd-neutral-100);
+    --sd-trust-team-avatar: #{$avatar-small};
+    --sd-trust-team-avatar-radius: 50%;
+    --sd-trust-team-avatar-shadow: var(--sd-shadow-neutral-medium-30);
+
+    @include layout.stack(40);
+
+    align-items: center;
+    width: 100%;
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(60);
+    }
+}
+
+.sd-section--dark .sd-trust-team {
+    --sd-trust-team-ink: var(--sd-neutral-10);
+}
+
+// -- Header
+
+.sd-trust-team__header {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(16);
+    text-align: center;
+    width: 100%;
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(20);
+    }
+}
+
+// Hidden in both frames that carry it (2297:990, 2297:1125), so Figma publishes
+// no type style for it. The list scale at bold is this file's choice for an
+// eyebrow, flagged rather than presented as a measured value.
+.sd-trust-team__eyebrow {
+    @include type.list-text("medium", $sd-font-weight-bold);
+
+    color: var(--sd-section-accent);
+    text-transform: uppercase;
+}
+
+// One heading, two runs, set inline so the space between them in the markup is
+// the gap Figma draws and a long heading wraps as a sentence rather than as two
+// blocks. `title/large` is the step four of the five layouts draw; Horizontal
+// Scroll overrides it below.
+.sd-trust-team__heading {
+    @include type.title("large");
+
+    text-align: center;
+}
+
+// Run 1: Lato 700. Figma specifies Primary/80, which is also the dark band's own
+// background — reading the surface accent keeps the heading legible wherever an
+// editor drops the section, and resolves to exactly Primary/80 on the light
+// surfaces the design draws.
+.sd-trust-team__lead {
+    color: var(--sd-section-accent);
+    font-family: $sd-font-family-sans;
+}
+
+// Run 2: PT Serif 700 filled with Gradient 1 — an exact match for the Figma
+// fill (90deg, #543cdd, #d35592 50%, #e87e27). The fallback colour matters (see
+// type.gradient-text) so it takes the same accent as run 1.
+.sd-trust-team__emphasis {
+    @include type.gradient-text(1, var(--sd-section-accent));
+
+    font-family: $sd-font-family-serif;
+}
+
+// Gradient 1's first stop measures 1.78:1 against Primary/80, so the gradient is
+// suppressed on the dark surface and the run falls back to the flat accent.
+// Figma never draws this section on a dark band.
+.sd-section--dark .sd-trust-team__emphasis {
+    background-image: none;
+    color: var(--sd-section-accent);
+}
+
+// subtitle/xsmall auto-swaps 20/24 -> 18/22, which is what Three Column draws at
+// both viewports. Horizontal Scroll and Stacked Simple override it.
+.sd-trust-team__subhead {
+    @include type.subtitle("xsmall");
+
+    color: var(--sd-section-accent);
+}
+
+// -- Members
+//
+// A list, because that is what a team is. The base is the stacked arrangement;
+// every layout modifier changes direction, gap or column count from here.
+
+.sd-trust-team__list {
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(32);
+    list-style: none;
+    padding: 0;
+    width: 100%;
+}
+
+.sd-trust-team__member {
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(12);
+}
+
+.sd-trust-team__member-text {
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(4);
+}
+
+// Square asset, cropped by the stylesheet. flex-shrink is off so the text column
+// gives way first rather than the headshot going oval.
+.sd-trust-team__avatar {
+    border-radius: var(--sd-trust-team-avatar-radius);
+    box-shadow: var(--sd-trust-team-avatar-shadow);
+    flex: none;
+    height: var(--sd-trust-team-avatar);
+    object-fit: cover;
+    width: var(--sd-trust-team-avatar);
+}
+
+.sd-trust-team__name {
+    @include type.title("xsmall");
+
+    color: var(--sd-section-accent);
+}
+
+.sd-trust-team__role {
+    @include type.list-text("medium");
+
+    color: var(--sd-trust-team-ink);
+}
+
+// The item's own linkLabel / linkUrl — "View Full Profile" on the Stacked Cards
+// frame. Underlined on hover and focus rather than never: Figma draws no
+// underline, but a link that is only a colour is not a link to anyone who
+// cannot see the colour.
+.sd-trust-team__link {
+    @include type.paragraph("medium", $sd-font-weight-bold);
+
+    align-items: center;
+    color: var(--sd-primary-60);
+    display: inline-flex;
+    gap: layout.space(4);
+    text-decoration: none;
+    width: fit-content;
+}
+
+.sd-trust-team__link:hover,
+.sd-trust-team__link:focus-visible {
+    text-decoration: underline;
+}
+
+.sd-trust-team__chevron {
+    flex: none;
+    height: $chevron-size;
+    width: $chevron-size;
+}
+
+// =============================================================================
+// 1. Horizontal Scroll
+// =============================================================================
+//
+// A native horizontal scroller at both viewports. The desktop arrows and the
+// mobile dots are enhancements over it, not the only way through the list — the
+// track scrolls by touch, trackpad and keyboard with no JavaScript.
+
+.sd-trust-team--horizontal-scroll {
+    --sd-trust-team-avatar: #{$avatar-horizontal-mobile};
+    --sd-trust-team-avatar-shadow: var(--sd-shadow-secondary-medium-30);
+
+    @media #{type.$desktop-query} {
+        --sd-trust-team-avatar: #{$avatar-horizontal-desktop};
+    }
+}
+
+.sd-trust-team--horizontal-scroll .sd-trust-team__header {
+    @media #{type.$desktop-query} {
+        gap: layout.space(24);
+    }
+}
+
+// The one place the section uses title/xxl. It has no mobile pair, so the step
+// is swapped rather than scaled: 60/68 desktop, 32/38 mobile, both as drawn.
+.sd-trust-team--horizontal-scroll .sd-trust-team__heading {
+    @include type.title("xxl", $mobile-step: "large");
+}
+
+.sd-trust-team--horizontal-scroll .sd-trust-team__subhead {
+    @include type.subtitle("small");
+}
+
+.sd-trust-team__carousel {
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(12);
+    width: 100%;
+
+    @media #{type.$desktop-query} {
+        align-items: center;
+        gap: layout.space(40);
+    }
+}
+
+// Figma draws the mobile scroller 430px wide inside a 390px clipped frame — it
+// bleeds past the 16px gutter. Negative inline margin plus matching padding
+// reproduces that without the first card losing its gutter, and
+// scroll-padding keeps a snapped card off the edge.
+.sd-trust-team__track {
+    margin-inline: -#{layout.space(16)};
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    padding-inline: layout.space(16);
+    scroll-padding-inline: layout.space(16);
+    scroll-snap-type: x mandatory;
+
+    @media #{type.$desktop-query} {
+        margin-inline: 0;
+        padding-inline: 0;
+        width: 100%;
+    }
+}
+
+.sd-trust-team--horizontal-scroll .sd-trust-team__list {
+    flex-direction: row;
+    gap: layout.space(12);
+    width: max-content;
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(40);
+    }
+}
+
+.sd-trust-team--horizontal-scroll .sd-trust-team__member {
+    align-items: center;
+    gap: layout.space(12);
+    scroll-snap-align: start;
+    text-align: center;
+    width: var(--sd-trust-team-avatar);
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(16);
+    }
+}
+
+.sd-trust-team--horizontal-scroll .sd-trust-team__member-text {
+    align-items: center;
+}
+
+// Two different scales rather than one step's own pair: list/large at mobile
+// (16/20) and title/small at desktop (24/30), both as drawn.
+.sd-trust-team--horizontal-scroll .sd-trust-team__name {
+    @include type.list-text("large", $sd-font-weight-bold, mobile);
+
+    color: var(--sd-neutral-100);
+
+    @media #{type.$desktop-query} {
+        @include type.title("small", sans, desktop);
+    }
+}
+
+.sd-trust-team--horizontal-scroll .sd-trust-team__role {
+    @include type.list-text("small");
+}
+
+.sd-trust-team__carousel-footer {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(12);
+    width: 100%;
+}
+
+// Figma draws this line only on the desktop frame, but it is editorial copy an
+// editor typed, so it renders at both widths. Hiding words on a phone is a worse
+// failure than showing a line the mock does not draw.
+.sd-trust-team__carousel-label {
+    @include type.title("xsmall");
+
+    color: var(--sd-section-accent);
+    text-align: center;
+}
+
+.sd-trust-team__carousel-controls {
+    align-items: center;
+    display: flex;
+}
+
+// Rendered `hidden` by the server, because prev/next cannot work without
+// JavaScript and a dead control is worse than an absent one. The [hidden] rule
+// carries higher specificity than the display rules below it, so unhiding is
+// the script's single job.
+.sd-trust-team__arrows {
+    display: none;
+    gap: layout.space(8);
+
+    @media #{type.$desktop-query} {
+        display: flex;
+    }
+}
+
+.sd-trust-team__arrows[hidden] {
+    display: none;
+}
+
+.sd-trust-team__arrow {
+    align-items: center;
+    background-color: var(--sd-primary-60);
+    border: 0;
+    border-radius: var(--sd-radius-pill);
+    color: var(--sd-neutral-10);
+    cursor: pointer;
+    display: inline-flex;
+    height: $arrow-size;
+    justify-content: center;
+    padding: layout.space(4);
+    width: $arrow-size;
+}
+
+.sd-trust-team__arrow .sd-trust-team__chevron {
+    height: $arrow-icon-size;
+    width: $arrow-icon-size;
+}
+
+// Dots are the mobile counterpart of the desktop arrows, so they swap over at
+// the same breakpoint.
+.sd-trust-team__dots {
+    display: flex;
+    gap: layout.space(4);
+    list-style: none;
+    padding: 0;
+
+    @media #{type.$desktop-query} {
+        display: none;
+    }
+}
+
+.sd-trust-team__dots[hidden] {
+    display: none;
+}
+
+// The visible dot is the 8px circle Figma draws; the 4px of padding around it,
+// clipped out of the background, widens the tap target to 16px without moving
+// the dots apart — centre-to-centre stays at the drawn 20px. Still under the
+// 24px recommendation, which is what the drawn geometry allows.
+.sd-trust-team__dot {
+    background-clip: content-box;
+    background-color: var(--sd-neutral-40);
+    border: 0;
+    border-radius: var(--sd-radius-pill);
+    box-sizing: content-box;
+    cursor: pointer;
+    display: block;
+    height: $dot-size;
+    padding: layout.space(4);
+    width: $dot-size;
+}
+
+.sd-trust-team__dot[aria-current="true"] {
+    background-color: var(--sd-primary-60);
+}
+
+// =============================================================================
+// 2. Stacked Simple
+// =============================================================================
+
+// Header -> list is 32 at mobile here, not the 40 the base stack sets, so the
+// gap is restated at both widths: the base's desktop 60 is re-declared because
+// this rule is later in the file at equal specificity and would otherwise win
+// over it.
+.sd-trust-team--stacked-simple {
+    --sd-trust-team-avatar: #{$avatar-small};
+
+    gap: layout.space(32);
+
+    @media #{type.$desktop-query} {
+        --sd-trust-team-avatar: #{$avatar-stacked-desktop};
+
+        gap: layout.space(60);
+    }
+}
+
+.sd-trust-team--stacked-simple .sd-trust-team__header {
+    @media #{type.$desktop-query} {
+        gap: layout.space(20);
+    }
+}
+
+// The one intro line in the section that swaps scales: subtitle/xsmall at
+// desktop (20/24), list/large at mobile (16/20).
+.sd-trust-team--stacked-simple .sd-trust-team__subhead {
+    @include type.list-text("large", $sd-font-weight-regular, mobile);
+
+    @media #{type.$desktop-query} {
+        @include type.subtitle("xsmall", sans, desktop);
+    }
+}
+
+// Figma draws 48px between rows at desktop. The spacing scale has no 48 step —
+// it is measured from the section library and 48 does not appear elsewhere — so
+// this is the 40 step. Flagged rather than hard-coded; see the handover.
+.sd-trust-team--stacked-simple .sd-trust-team__list {
+    gap: layout.space(32);
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(40);
+    }
+}
+
+.sd-trust-team--stacked-simple .sd-trust-team__member {
+    align-items: center;
+    flex-direction: row;
+    gap: layout.space(12);
+
+    @media #{type.$desktop-query} {
+        align-items: flex-start;
+        gap: layout.space(24);
+    }
+}
+
+.sd-trust-team--stacked-simple .sd-trust-team__member-text {
+    flex: 1;
+}
+
+.sd-trust-team--stacked-simple .sd-trust-team__role {
+    @include type.paragraph("large", $sd-font-weight-bold);
+}
+
+// =============================================================================
+// 3. Two Column
+// =============================================================================
+//
+// Figma draws no section header here in either viewport. The `heading` field is
+// optional for exactly that reason, so nothing suppresses it — an entry that
+// fills it in gets it, one that does not renders straight into the two columns.
+
+.sd-trust-team--two-column {
+    --sd-trust-team-avatar: #{$avatar-two-column-mobile};
+
+    @media #{type.$desktop-query} {
+        --sd-trust-team-avatar: #{$avatar-two-column-desktop};
+    }
+}
+
+// Two across at desktop, stacked below. A grid rather than a flex row so a third
+// or fourth person wraps into a second row instead of squeezing the first.
+.sd-trust-team--two-column .sd-trust-team__list {
+    gap: layout.space(40);
+
+    @media #{type.$desktop-query} {
+        display: grid;
+        gap: layout.space(60);
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+// The alignment flip Figma draws: name and role centred on mobile, left-aligned
+// on desktop.
+.sd-trust-team--two-column .sd-trust-team__member {
+    align-items: center;
+    gap: layout.space(24);
+    text-align: center;
+
+    @media #{type.$desktop-query} {
+        align-items: flex-start;
+        text-align: left;
+    }
+}
+
+.sd-trust-team--two-column .sd-trust-team__member-text {
+    gap: layout.space(8);
+    width: 100%;
+}
+
+.sd-trust-team--two-column .sd-trust-team__name {
+    @include type.title("medium");
+}
+
+.sd-trust-team--two-column .sd-trust-team__role {
+    @include type.subtitle("small");
+}
+
+// 16/24 at both viewports, which is paragraph/medium at desktop and
+// paragraph/large at mobile — the medium step would otherwise drop to 14/22.
+.sd-trust-team--two-column .sd-trust-team__link {
+    @include type.paragraph("large", $sd-font-weight-regular, mobile);
+
+    @media #{type.$desktop-query} {
+        @include type.paragraph("medium", $sd-font-weight-regular, desktop);
+    }
+}
+
+// =============================================================================
+// 4. Stacked Cards
+// =============================================================================
+//
+// Radii: the card draws 20px (--sd-radius-card-large) and the mobile thumbnail
+// 12px (--sd-radius-card-small); at desktop the thumbnail is flush and squared.
+
+// Figma draws 48px between the header and the list at desktop. The spacing scale
+// has no 48 step — it is measured from the section library and 48 does not appear
+// elsewhere — so this is the 40 step. Flagged rather than hard-coded; see the
+// handover, and the same substitution on Stacked Simple's row gap.
+.sd-trust-team--stacked-cards {
+    --sd-trust-team-avatar: #{$avatar-small};
+    --sd-trust-team-avatar-radius: var(--sd-radius-card-small);
+    --sd-trust-team-avatar-shadow: none;
+
+    gap: layout.space(32);
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(40);
+    }
+}
+
+.sd-trust-team--stacked-cards .sd-trust-team__list {
+    gap: layout.space(20);
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(32);
+    }
+}
+
+// The card is its own white surface, so it re-declares both ink properties
+// rather than inheriting the band's. Without that, a card dropped on the dark
+// surface would render white text on white and an orange name on white.
+.sd-trust-team--stacked-cards .sd-trust-team__member {
+    --sd-section-accent: var(--sd-primary-80);
+    --sd-trust-team-ink: var(--sd-neutral-100);
+
+    align-items: center;
+    background-color: var(--sd-neutral-10);
+    border-radius: var(--sd-radius-card-large);
+    box-shadow: var(--sd-shadow-secondary-light-30);
+    color: var(--sd-trust-team-ink);
+    flex-direction: row;
+    gap: layout.space(12);
+    overflow: hidden;
+    padding: layout.space(16) layout.space(20) layout.space(20);
+
+    // The card itself has no padding at desktop: the thumbnail is flush to all
+    // three edges it touches and the inset belongs to the text frame beside it,
+    // which is top-aligned against the 228px crop rather than centred on it.
+    @media #{type.$desktop-query} {
+        align-items: flex-start;
+        gap: layout.space(20);
+        padding: 0;
+    }
+}
+
+// The one non-square image in the section: a 200x228 crop flush to the card's
+// left edge, clipped by the card's own corner rather than carrying a radius.
+.sd-trust-team--stacked-cards .sd-trust-team__avatar {
+    @media #{type.$desktop-query} {
+        border-radius: 0;
+        height: $card-thumb-height;
+        width: $card-thumb-width;
+    }
+}
+
+.sd-trust-team--stacked-cards .sd-trust-team__member-text {
+    flex: 1;
+
+    @media #{type.$desktop-query} {
+        padding: layout.space(20) layout.space(20) layout.space(20) 0;
+    }
+}
+
+// The card re-establishes --sd-section-accent above, but two of its children
+// never get to read it on the dark band. components/_section.scss inverts the
+// band's ink with `.sd-section--dark :is(h1,…,h6)` and `.sd-section--dark a`,
+// which set `color` directly at (0,1,1); `.sd-trust-team__name` (an h3) and
+// `.sd-trust-team__link` (an a) declare theirs at (0,1,0) and lose outright.
+// The card is white, so both rendered white on white — the name of every
+// clinician and every profile link disappeared, leaving only the role.
+//
+// Restating them inside the card wins at (0,3,0) without touching the shared
+// dark rules, which are correct for the four layouts that have no card and put
+// their text straight onto the band. The custom property is already right; this
+// only buys the elements the chance to read it.
+.sd-trust-team--stacked-cards .sd-trust-team__member .sd-trust-team__name {
+    color: var(--sd-section-accent);
+}
+
+.sd-trust-team--stacked-cards .sd-trust-team__member .sd-trust-team__link {
+    color: var(--sd-primary-60);
+}
+
+// =============================================================================
+// 5. Three Column
+// =============================================================================
+
+.sd-trust-team--three-column {
+    --sd-trust-team-avatar: #{$avatar-small};
+    --sd-trust-team-avatar-shadow: var(--sd-shadow-neutral-medium-10);
+
+    @media #{type.$desktop-query} {
+        --sd-trust-team-avatar: #{$avatar-three-column-desktop};
+        --sd-trust-team-avatar-shadow: var(--sd-shadow-neutral-medium-30);
+    }
+}
+
+.sd-trust-team--three-column .sd-trust-team__list {
+    gap: layout.space(40);
+
+    @media #{type.$desktop-query} {
+        display: grid;
+        gap: layout.space(60);
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+// Avatar beside the text at mobile, above it at desktop — the structural change
+// Figma draws, and the reason the avatar drops 240 -> 100 and its shadow drops a
+// depth at the same time.
+.sd-trust-team--three-column .sd-trust-team__member {
+    align-items: center;
+    flex-direction: row;
+    gap: layout.space(16);
+
+    @media #{type.$desktop-query} {
+        flex-direction: column;
+        gap: layout.space(24);
+    }
+}
+
+// Name and role sit flush at mobile — the inner container draws gap 0 — and take
+// the base 4px only at desktop.
+.sd-trust-team--three-column .sd-trust-team__member-text {
+    flex: 1;
+    gap: 0;
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(4);
+        width: 100%;
+    }
+}
+
+.sd-trust-team--three-column .sd-trust-team__name {
+    @include type.title("small");
+}
+
+.sd-trust-team--three-column .sd-trust-team__role {
+    @include type.paragraph("medium", $sd-font-weight-bold);
+}
+
+.sd-trust-team--three-column .sd-trust-team__link {
+    @include type.paragraph("medium");
+}
+
+// -- Reduced motion
+//
+// The carousel scrolls smoothly only where that is welcome; the behaviour script
+// checks the same preference before animating a scroll of its own.
+@media (prefers-reduced-motion: no-preference) {
+    .sd-trust-team__track {
+        scroll-behavior: smooth;
+    }
+}

@@ -1,0 +1,198 @@
+// =============================================================================
+// Promotion / CTA Banner
+// =============================================================================
+//
+// Figma: Promotion / CTA Banner (4239:3567). Four plain FRAMEs, not a component
+// set — CTA Banner-Simple at 1440 (4239:3494) and 390 (4239:3534), and
+// CTA Banner-Multi Text at 1440 (4239:3495) and 390 (4239:3517). No Device axis
+// exists anywhere in the section, so nothing here is a published responsive
+// step: the column -> row switch is authored from the two drawn widths, at the
+// one breakpoint the foundation publishes.
+//
+// Measured deltas, mobile base -> desktop:
+//   Simple      column -> row, text centre -> left, button 100% -> hug,
+//               padding 16 -> 12/12/12/24, radius 12px -> pill
+//   Multi Text  column -> row, button 100% -> hug, padding 16 -> 16/32,
+//               radius 12px at both widths
+//
+// Both banners keep a 20px gap between copy and button, and Multi Text keeps a
+// 4px gap between its three copy runs, at both widths.
+//
+// The band behind the banner is not this file's business. Figma paints it
+// Neutral/10, which is the wrapper's Surface = White, and the wrapper also owns
+// the vertical rhythm (Figma's 40px is Spacing = Small) — so the root below sets
+// no background, no margin and no padding-block. What it does own is the fill on
+// the *inset panel*, which the wrapper has no mechanism to paint and which is
+// bound 1:1 to the treatment rather than to anything an editor picks.
+//
+// Editors must set Width = Full Bleed. Simple's desktop cap is 1120px, wider
+// than layout.$container-width, so Contained would squeeze the pill narrower
+// than the drawing; .sd-section__inner--full keeps exactly the 16px gutter the
+// mobile frame wants.
+//
+// =============================================================================
+
+@use "../theme/tokens" as *;
+@use "../foundation/layout" as layout;
+@use "../foundation/type" as type;
+
+// The Support/phone glyph is drawn at 24px in the Figma button instance, where
+// _buttons.scss sizes an inline icon at 1em (16px) off the label.
+$icon-size: 24px;
+
+// Simple is drawn 1120px wide at 1440 — 160px gutters, wider than the 240px
+// gutters every contained section uses. Multi Text is exactly the container.
+$max-width-simple: 1120px;
+$max-width-multi: layout.$container-width;
+
+// -- Root: the centring box, and nothing else.
+//
+// The caps bind only above their own widths, so they are declared once rather
+// than inside the desktop query: below 1081px the panel is 100% of the
+// full-bleed well's gutter box either way, which is what the 390 frames draw.
+.sd-promotion-cta-banner {
+    margin-inline: auto;
+    width: 100%;
+}
+
+.sd-promotion-cta-banner--simple {
+    max-width: $max-width-simple;
+}
+
+.sd-promotion-cta-banner--multi-text {
+    max-width: $max-width-multi;
+}
+
+// -- Panel: the drawn banner.
+//
+// Both fills are dark, so the panel re-declares the ink its children inherit and
+// re-points --sd-section-accent at a colour that reads on it. The accent is what
+// the offer line's gradient falls back to, and the band's own accent is
+// Primary/80 on every light surface — i.e. the Simple panel's own fill. Reading
+// the band's value there would be exactly the brand-on-brand bug the property
+// exists to prevent, which is why the panel restates it rather than inheriting.
+.sd-promotion-cta-banner__panel {
+    --sd-section-accent: var(--sd-secondary-40);
+
+    align-items: stretch;
+    background-color: var(--sd-promotion-cta-banner-fill);
+    // The 12px both frames draw: --sd-radius-card-small. Simple swaps it for the
+    // pill at desktop, where a 100px radius on a 68px box is fully round.
+    border-radius: var(--sd-radius-card-small);
+    color: var(--sd-neutral-10);
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(20);
+    padding: layout.space(16);
+
+    // Height is HUG in all four frames (68px and 156px on Simple, 172px and
+    // 264px on Multi Text), so nothing here sets one.
+    @media #{type.$desktop-query} {
+        align-items: center;
+        flex-direction: row;
+    }
+}
+
+.sd-promotion-cta-banner--simple .sd-promotion-cta-banner__panel {
+    --sd-promotion-cta-banner-fill: var(--sd-primary-80);
+
+    @media #{type.$desktop-query} {
+        border-radius: var(--sd-radius-pill);
+        padding: layout.space(12) layout.space(12) layout.space(12) layout.space(24);
+    }
+}
+
+.sd-promotion-cta-banner--multi-text .sd-promotion-cta-banner__panel {
+    --sd-promotion-cta-banner-fill: var(--sd-primary-90);
+
+    @media #{type.$desktop-query} {
+        padding: layout.space(16) layout.space(32);
+    }
+}
+
+// Figma only ever draws this section on the white band. On the dark one the
+// band is itself Primary/80, so Simple's panel would vanish into it and Multi
+// Text's Primary/90 would be a barely-visible step darker. Both drop to
+// Primary/100 there, which keeps the panel reading as an inset object and keeps
+// the white ink well clear of it. If the section is wanted on the dark band for
+// real, the fills are a designer's call, not a stylesheet's.
+.sd-section--dark .sd-promotion-cta-banner__panel {
+    --sd-promotion-cta-banner-fill: var(--sd-primary-100);
+}
+
+// -- Simple: one run of copy
+//
+// 16/20 Lato 400 at *both* widths. That is list/medium at desktop and list/large
+// at mobile — a step swap, not one step's own pair, so body copy here does not
+// shrink on a phone.
+.sd-promotion-cta-banner__message {
+    @include type.list-text("medium", $mobile-step: "large");
+
+    text-align: center;
+
+    // The button is hug-width at desktop and the copy takes the rest of the
+    // row, which is what pushes the button to the right edge.
+    @media #{type.$desktop-query} {
+        flex: 1;
+        min-width: 0;
+        text-align: left;
+    }
+}
+
+// -- Multi Text: title, offer line, footnote
+//
+// All three runs are FILL/STRETCH inside the content column and left-aligned at
+// both widths, so none of them sets an alignment.
+.sd-promotion-cta-banner__content {
+    @include layout.stack(4);
+
+    justify-content: center;
+
+    @media #{type.$desktop-query} {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+// The small bold line above the offer. An <h2>, and the reset colours headings
+// Neutral/100, so the panel's inherited ink has to be restated.
+.sd-promotion-cta-banner__title {
+    @include type.list-text("large", $sd-font-weight-bold);
+
+    color: var(--sd-neutral-10);
+}
+
+// The offer line: title/large, filled with Gradient 6 (Tertiary/40 ->
+// Secondary/40, an exact match for the Figma fill). The fallback matters — see
+// type.gradient-text — and the mixin's Primary/80 default is invisible on this
+// panel, so it reads the accent the panel declares above instead.
+.sd-promotion-cta-banner__highlight {
+    @include type.title("large");
+    @include type.gradient-text(6, var(--sd-section-accent));
+}
+
+.sd-promotion-cta-banner__footnote {
+    @include type.list-text("xsmall");
+}
+
+// -- Button
+//
+// _buttons.scss owns the fill, label, radius, control height and every
+// interactive state; the section owns only the width, because the set publishes
+// no full-width variant — Figma stretches the Wide instance to 100% at mobile
+// instead.
+.sd-promotion-cta-banner__cta {
+    width: 100%;
+
+    @media #{type.$desktop-query} {
+        flex: 0 0 auto;
+        width: auto;
+    }
+}
+
+// `.sd-button > svg` sizes an icon at 1em off the 16px label; this instance is
+// drawn at 24px. Two classes, so it wins on specificity rather than order.
+.sd-promotion-cta-banner__cta .sd-promotion-cta-banner__icon {
+    height: $icon-size;
+    width: $icon-size;
+}

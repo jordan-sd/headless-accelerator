@@ -1,0 +1,853 @@
+// =============================================================================
+// Media / Multicolumn
+// =============================================================================
+//
+// Figma: Media / Multicolumn (2215:4089) — fourteen plain frames, eight named
+// "variants" x two viewports. Not a component set: the section holds zero
+// COMPONENT / COMPONENT_SET nodes and nothing publishes a Device axis, so the
+// desktop/mobile switch is authored here at type.$desktop-query (1080px), which
+// is where the type system already swaps its own pairs. That is this file's
+// decision, not a Figma fact.
+//
+// The eight drawings are reached from four editorial fields, so the modifiers
+// below compose rather than enumerate:
+//
+//   presentation   --columns | --cards | --framed-cards | --carousel
+//   columns        --cols-2 | --cols-3 | --cols-4
+//   stepNumbers    --numbered   (Columns only)
+//   itemMedia      --has-media | --no-media
+//   (derived)      --rail       (Carousel, and Cards at three across)
+//
+//   Number              --columns --numbered --no-media --cols-3
+//   Media               --columns --has-media --cols-3
+//   Number + Media      --columns --numbered --has-media --cols-3
+//   Media Cards         --cards --has-media --cols-3 --rail
+//   Full Image Cards    --cards --has-media --cols-4
+//   Carousel            --carousel --has-media --cols-4 --rail
+//   Content Cards       --cards --no-media --cols-2
+//   Framed Image Cards  --framed-cards --has-media --cols-4
+//
+// No background and no vertical padding here: the surface, the band spacing and
+// the content width belong to the `section` wrapper and to the editor who picks
+// them. Figma paints Neutral/10 behind Number, Media, Number + Media and Content
+// Cards, Primary/10 behind Media Cards, Full Image Cards and Carousel, and
+// Secondary/10 behind Framed Image Cards — all wrapper settings on the entry.
+//
+// Radii
+// -----
+// Figma draws four different container corners here, so `--sd-mmc-radius` is set
+// per presentation rather than once on the root: column images and the mobile
+// framed rows take --sd-radius-card-small (12px), the desktop framed tiles
+// --sd-radius-card-medium (16px) and the cards --sd-radius-card-large (20px).
+// The framed image slot is the one corner in this section Figma draws at 8, and
+// it reads --sd-radius-field directly.
+//
+// Widths Figma draws that the container cannot hold
+// -------------------------------------------------
+// Number + Media is drawn on 1140px of content (section padding 150) and Full
+// Image Cards / Carousel on 1040 (padding 200). The project container is 960, so
+// those rows render at the container's width with the drawn gaps intact and the
+// columns proportionally narrower. Flagged rather than overriding the container
+// from inside a section.
+//
+// Not implemented — Figma draws them switched off:
+//   * The "How it works" eyebrow and Results Subtitle on the Columns frames, the
+//     card descriptions and "Learn More" links on Media Cards / Full Image
+//     Cards, the "EXPLORE ALL TOPICS" link, the product and team-member card
+//     alternates on Content Cards, and the wave vector on Framed Image Cards.
+//   * Hover, focus and active states. The file draws none for anything in this
+//     section — every button instance is pinned to State=Default and the tiles
+//     expose a single Property=Default variant. Cards, tiles and dots therefore
+//     inherit only the focus ring; the arrows and buttons inherit the global
+//     button rules.
+//
+// =============================================================================
+
+@use "../theme/tokens" as *;
+@use "../foundation/type" as type;
+@use "../foundation/layout" as layout;
+
+// Figma draws these at fixed pixel sizes rather than as a proportion of the
+// column, so they are literal here.
+//
+// The mobile rail card is 313 wide inside a 393 frame with 16px gutters, which
+// is what makes the next card peek — the overflow is deliberate, so this number
+// carries the design intent and must not become a percentage.
+$card-mobile-width: 313px;
+
+// The column image on mobile: 189x126 at both Media and Number + Media.
+$column-image-mobile-width: 189px;
+
+$badge-desktop: 56px;
+$badge-mobile: 48px;
+$badge-border: 2px;
+
+// The gap between the badge and the image top edge on Number + Media mobile:
+// the image sits at top 32 under a 48px badge, i.e. 16px of overlap.
+$badge-overlap-offset: 32px;
+
+$arrow-size: 40px;
+$arrow-icon-size: 32px;
+$dot-size: 8px;
+
+// The card gap, needed twice: once as a grid gap and once inside the calc that
+// sizes a carousel card so exactly `--sd-mmc-columns` of them fit the track.
+$card-gap: 20px;
+
+// =============================================================================
+// Root
+// =============================================================================
+//
+// `--sd-mmc-ink` is the body colour Figma specifies as Neutral/100. It is a
+// custom property rather than a direct token so the dark surface can invert it
+// in one place instead of in every rule that reads it — the same reason
+// `--sd-section-accent` exists on the wrapper.
+//
+// `--sd-mmc-columns` is read by the carousel's card-width calc, so the count
+// travels as a value rather than as three near-identical rules.
+//
+// `--sd-mmc-radius` is the container corner. The default here is the 12px step
+// the column images draw; the Cards and Framed Image Cards blocks below reset it
+// to the step their own frames draw.
+
+.sd-media-multicolumn {
+    --sd-mmc-ink: var(--sd-neutral-100);
+    --sd-mmc-columns: 3;
+    --sd-mmc-radius: var(--sd-radius-card-small);
+    --sd-mmc-media-shadow: var(--sd-shadow-neutral-medium-10);
+
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(40);
+    width: 100%;
+
+    @media #{type.$desktop-query} {
+        --sd-mmc-media-shadow: var(--sd-shadow-neutral-medium-30);
+
+        gap: layout.space(60);
+    }
+}
+
+.sd-section--dark .sd-media-multicolumn {
+    --sd-mmc-ink: var(--sd-neutral-10);
+}
+
+.sd-media-multicolumn--cols-2 {
+    --sd-mmc-columns: 2;
+}
+
+.sd-media-multicolumn--cols-4 {
+    --sd-mmc-columns: 4;
+}
+
+// Number + Media draws the heavier depth on its mobile images where plain Media
+// draws the lighter one.
+.sd-media-multicolumn--numbered {
+    --sd-mmc-media-shadow: var(--sd-shadow-neutral-medium-30);
+}
+
+// =============================================================================
+// Header
+// =============================================================================
+
+.sd-media-multicolumn__header {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(16);
+    text-align: center;
+    width: 100%;
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(20);
+    }
+}
+
+// The Columns frames stack the header at 24 rather than 20 (Number + Media
+// 2186:3553).
+.sd-media-multicolumn--columns .sd-media-multicolumn__header {
+    @media #{type.$desktop-query} {
+        gap: layout.space(24);
+    }
+}
+
+// "Discover" on Framed Image Cards: PT Serif 700 at 20/24 on both viewports —
+// fixed rather than responsive, because the mobile frame draws the same pair —
+// filled with Gradient 1, the same fill as the heading's second run.
+.sd-media-multicolumn__eyebrow {
+    @include type.title("xsmall", serif, desktop);
+    @include type.gradient-text(1, var(--sd-section-accent));
+}
+
+.sd-media-multicolumn--framed-cards .sd-media-multicolumn__header {
+    gap: layout.space(8);
+}
+
+// One heading, two runs, set inline so the space between them in the markup is
+// the gap Figma draws and a long heading wraps as a sentence rather than as two
+// blocks. title/large is 40/46 desktop and 32/38 mobile, which is what the
+// Media, Media Cards, Full Image Cards, Carousel and Content Cards frames draw.
+.sd-media-multicolumn__heading {
+    @include type.title("large");
+
+    text-align: center;
+}
+
+// Number + Media and Framed Image Cards draw title/xl (48/54) on desktop and
+// 32/38 on mobile — two different steps, so the mobile step is named rather
+// than relying on xl's own pair, which has none.
+.sd-media-multicolumn--framed-cards .sd-media-multicolumn__heading,
+.sd-media-multicolumn--columns.sd-media-multicolumn--numbered.sd-media-multicolumn--has-media .sd-media-multicolumn__heading {
+    @include type.title("xl", $mobile-step: "large");
+}
+
+// Run 1: Lato 700. Figma specifies Primary/80, which is also the dark band's own
+// background — reading the surface accent keeps the heading legible wherever an
+// editor drops the section, and resolves to exactly Primary/80 on the light
+// surfaces the design draws.
+.sd-media-multicolumn__lead {
+    color: var(--sd-section-accent);
+    font-family: $sd-font-family-sans;
+}
+
+// Run 2: PT Serif 700 filled with Gradient 1 — an exact match for the Figma
+// fill (90deg, #543cdd, #d35592 50%, #e87e27). The fallback colour matters (see
+// type.gradient-text) so it takes the same accent as run 1.
+.sd-media-multicolumn__emphasis {
+    @include type.gradient-text(1, var(--sd-section-accent));
+
+    font-family: $sd-font-family-serif;
+}
+
+// Gradient 1's first stop measures 1.78:1 against Primary/80, so the gradient is
+// suppressed on the dark surface and both runs fall back to the flat accent.
+// Figma never draws this section on a dark band.
+.sd-section--dark .sd-media-multicolumn__emphasis,
+.sd-section--dark .sd-media-multicolumn__eyebrow {
+    background-image: none;
+    color: var(--sd-section-accent);
+}
+
+// subtitle/xsmall auto-swaps 20/24 -> 18/22, which is exactly the subtitle
+// treatment every frame that draws one uses (Lato 400 in Primary/80).
+.sd-media-multicolumn__subhead {
+    @include type.subtitle("xsmall");
+
+    color: var(--sd-section-accent);
+}
+
+// =============================================================================
+// Items
+// =============================================================================
+//
+// A list, because a set of steps or cards is one. The base is the stacked mobile
+// arrangement; every presentation changes chrome, gaps and crops from here.
+
+.sd-media-multicolumn__items {
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(40);
+    list-style: none;
+    padding: 0;
+    width: 100%;
+
+    @media #{type.$desktop-query} {
+        display: grid;
+        gap: layout.space(60);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.sd-media-multicolumn--cols-2 .sd-media-multicolumn__items {
+    @media #{type.$desktop-query} {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.sd-media-multicolumn--cols-4 .sd-media-multicolumn__items {
+    @media #{type.$desktop-query} {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.sd-media-multicolumn__item {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(16);
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(20);
+    }
+}
+
+.sd-media-multicolumn__body {
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(4);
+    width: 100%;
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(12);
+    }
+}
+
+// -- Number badge
+//
+// Figma fills it with Primary/80 on a Neutral/10 numeral, and adds a 2px
+// Neutral/10 ring on mobile only. The fill reads the surface accent rather than
+// naming Primary/80, so the badge cannot land brand-on-brand; the dark surface
+// then flips the pair, because an orange badge with white numerals is the one
+// combination the accent would otherwise produce.
+.sd-media-multicolumn__badge {
+    @include type.title("small", sans, mobile);
+
+    align-items: center;
+    background-color: var(--sd-section-accent);
+    border: $badge-border solid var(--sd-neutral-10);
+    border-radius: var(--sd-radius-pill);
+    color: var(--sd-neutral-10);
+    display: inline-flex;
+    flex: none;
+    height: $badge-mobile;
+    justify-content: center;
+    position: relative;
+    width: $badge-mobile;
+    z-index: 1;
+
+    @media #{type.$desktop-query} {
+        @include type.title("medium", sans, desktop);
+
+        border: 0;
+        height: $badge-desktop;
+        width: $badge-desktop;
+    }
+}
+
+.sd-section--dark .sd-media-multicolumn__badge {
+    background-color: var(--sd-neutral-10);
+    color: var(--sd-primary-80);
+}
+
+// -- Media
+//
+// The wrapper exists so Framed Cards can paint its gradient slot behind the
+// photo and so Number + Media can pull the badge over the image on mobile.
+.sd-media-multicolumn__media {
+    display: flex;
+    max-width: 100%;
+}
+
+.sd-media-multicolumn__image {
+    display: block;
+    height: auto;
+    max-width: 100%;
+    width: 100%;
+}
+
+// -- Title, copy, button
+
+.sd-media-multicolumn__title {
+    @include type.title("small");
+
+    color: var(--sd-section-accent);
+}
+
+.sd-media-multicolumn__text {
+    @include type.paragraph("large");
+
+    color: var(--sd-mmc-ink);
+}
+
+// The button is a real .sd-button; only its position in the card is this
+// section's business.
+.sd-media-multicolumn__link {
+    margin-top: layout.space(4);
+}
+
+// =============================================================================
+// 1. Columns — Number, Media, Number + Media
+// =============================================================================
+//
+// Items sit straight on the section background: badge and/or photo above a
+// centred block of title and description, at both viewports.
+//
+// Centred at every width, because every Columns frame draws
+// textAlignHorizontal: CENTER on both Step Title and Step Description — Number
+// 2186:3432, Media 2186:3496, Number + Media 2186:3553 and all three mobile
+// frames. This rule previously flipped to flex-start / left above the
+// breakpoint on the grounds that "Figma specifies flex-start at desktop": that
+// read the auto-layout cross-axis default (counterAxisAlignItems absent on Step
+// Text Container) as a text alignment. They are different properties — the text
+// children are stretched to the full 280 / 340px column and each carries its
+// own CENTER alignment.
+
+.sd-media-multicolumn--columns .sd-media-multicolumn__body {
+    align-items: center;
+    text-align: center;
+}
+
+// 3:2 at every width, which is what all three Columns frames draw (280x187,
+// 340x227, 189x126). The mobile image is drawn at a fixed 189 rather than the
+// full column, so the crop is held here rather than letting it stretch.
+.sd-media-multicolumn--columns .sd-media-multicolumn__image {
+    aspect-ratio: 3 / 2;
+    border-radius: var(--sd-mmc-radius);
+    box-shadow: var(--sd-mmc-media-shadow);
+    object-fit: cover;
+    width: $column-image-mobile-width;
+
+    @media #{type.$desktop-query} {
+        width: 100%;
+    }
+}
+
+// Number + Media, mobile: the badge is drawn centred over the top edge of the
+// image, overlapping it by 16px. Pulling the media up by the badge offset
+// reproduces that from the normal flex flow — 48px badge plus the 16px item gap
+// is 64, and -32 lands the image at the drawn top:32.
+.sd-media-multicolumn--numbered.sd-media-multicolumn--has-media .sd-media-multicolumn__media {
+    margin-top: -#{$badge-overlap-offset};
+
+    @media #{type.$desktop-query} {
+        margin-top: 0;
+    }
+}
+
+// =============================================================================
+// 2. Cards — Media Cards, Full Image Cards, Content Cards
+// =============================================================================
+//
+// An elevated white card with the image across the top and the text in a padded
+// body. The card is its own surface, so it re-declares both ink properties
+// rather than inheriting the band's: without that, a card dropped on the dark
+// surface would render white text on white.
+
+// The card frames draw a 20px corner at both viewports.
+.sd-media-multicolumn--cards,
+.sd-media-multicolumn--carousel {
+    --sd-mmc-radius: var(--sd-radius-card-large);
+}
+
+.sd-media-multicolumn--cards .sd-media-multicolumn__items,
+.sd-media-multicolumn--carousel .sd-media-multicolumn__items {
+    gap: layout.space(20);
+}
+
+.sd-media-multicolumn--cards .sd-media-multicolumn__item,
+.sd-media-multicolumn--carousel .sd-media-multicolumn__item {
+    --sd-section-accent: var(--sd-primary-80);
+    --sd-mmc-ink: var(--sd-neutral-100);
+
+    align-items: stretch;
+    background-color: var(--sd-neutral-10);
+    border-radius: var(--sd-mmc-radius);
+    box-shadow: var(--sd-shadow-primary-light-30);
+    gap: 0;
+    overflow: hidden;
+}
+
+.sd-media-multicolumn--cards .sd-media-multicolumn__body,
+.sd-media-multicolumn--carousel .sd-media-multicolumn__body {
+    gap: layout.space(12);
+    padding: layout.space(20);
+}
+
+// Card titles are 20/24 in Primary/60 at both viewports — a fixed step, not a
+// responsive one, because Figma draws the same pair on the mobile card.
+.sd-media-multicolumn--cards .sd-media-multicolumn__title,
+.sd-media-multicolumn--carousel .sd-media-multicolumn__title {
+    @include type.title("xsmall", sans, desktop);
+
+    color: var(--sd-primary-60);
+}
+
+// The Carousel is the one card treatment that shows the item description, and
+// Figma draws it at 16/20 on both viewports — list/large's mobile pair and
+// list/medium's desktop pair, so the step is swapped rather than scaled.
+.sd-media-multicolumn--carousel .sd-media-multicolumn__text {
+    @include type.list-text("large", $sd-font-weight-regular, mobile);
+
+    @media #{type.$desktop-query} {
+        @include type.list-text("medium", $sd-font-weight-regular, desktop);
+    }
+}
+
+// The Carousel row is 3:2, so that is the shared base; Full Image Cards is
+// square and Media Cards' mobile card is 313x222, so the crop follows the
+// column count rather than needing a fourth modifier.
+.sd-media-multicolumn--cards .sd-media-multicolumn__image,
+.sd-media-multicolumn--carousel .sd-media-multicolumn__image {
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+}
+
+.sd-media-multicolumn--cards.sd-media-multicolumn--cols-4 .sd-media-multicolumn__image {
+    aspect-ratio: 1 / 1;
+}
+
+// Media Cards, mobile: Figma draws the card image at 313x222 — 1.410, not the
+// 1.5 of 3:2, which rendered the slot 13px short at the drawn 313 width. The
+// ratio is written as the drawn pair rather than reduced, so the comment and
+// the code cannot drift apart again.
+//
+// Above the breakpoint the card is part of the three-across grid, whose image
+// Figma does not draw at 313x222; that keeps the base 3:2, restated here
+// because this selector is (0,3,0) and would otherwise carry the mobile crop up
+// with it.
+.sd-media-multicolumn--cards.sd-media-multicolumn--cols-3 .sd-media-multicolumn__image {
+    aspect-ratio: 313 / 222;
+
+    @media #{type.$desktop-query} {
+        aspect-ratio: 3 / 2;
+    }
+}
+
+// -- Content Cards: Cards with the media switched off
+//
+// Two tinted cards, alternating Primary/20 and Secondary/20 by position, each
+// with a centred title, a line of copy and a button. No elevation and no clip —
+// the card is a flat tint, not a photo card.
+.sd-media-multicolumn--cards.sd-media-multicolumn--no-media .sd-media-multicolumn__item {
+    align-items: center;
+    background-color: var(--sd-primary-20);
+    box-shadow: none;
+    padding: layout.space(20);
+}
+
+.sd-media-multicolumn--cards.sd-media-multicolumn--no-media .sd-media-multicolumn__item:nth-child(even) {
+    background-color: var(--sd-secondary-20);
+}
+
+.sd-media-multicolumn--cards.sd-media-multicolumn--no-media .sd-media-multicolumn__body {
+    align-items: center;
+    gap: layout.space(16);
+    padding: 0;
+    text-align: center;
+}
+
+.sd-media-multicolumn--cards.sd-media-multicolumn--no-media .sd-media-multicolumn__title {
+    @include type.paragraph("large", $sd-font-weight-bold);
+
+    color: var(--sd-mmc-ink);
+}
+
+.sd-media-multicolumn--cards.sd-media-multicolumn--no-media .sd-media-multicolumn__text {
+    @include type.list-text("large");
+}
+
+// Content Cards is the one place Figma draws a button, and it draws a uniform 16
+// between title, copy and button — which the body's own 16px gap already
+// supplies. The base link rule's extra 4px made it 20.
+.sd-media-multicolumn--cards.sd-media-multicolumn--no-media .sd-media-multicolumn__link {
+    margin-top: 0;
+}
+
+// 24 between the two cards at desktop, 20 stacked on mobile.
+.sd-media-multicolumn--cards.sd-media-multicolumn--no-media .sd-media-multicolumn__items {
+    @media #{type.$desktop-query} {
+        gap: layout.space(24);
+    }
+}
+
+// =============================================================================
+// 3. Framed Image Cards
+// =============================================================================
+//
+// A white tile holding an inset image slot on a Gradient 2 backdrop, with the
+// option title underneath. On mobile the whole tile re-lays out as a 68px list
+// row: image left, title right.
+
+// Framed Image Cards draws 32 between the header and the tiles on mobile
+// (2316:4400 > Frame 1000005043, gap 32) where the root's generic mobile step is
+// 40. The desktop 60 is what that frame draws too, so it is restated rather than
+// changed: this rule and the root's own desktop declaration are both (0,1,0),
+// and this one comes later in the file.
+//
+// The tile corner changes with the layout: the mobile list row draws 12px and
+// the desktop tile 16px.
+.sd-media-multicolumn--framed-cards {
+    --sd-mmc-radius: var(--sd-radius-card-small);
+
+    gap: layout.space(32);
+
+    @media #{type.$desktop-query} {
+        --sd-mmc-radius: var(--sd-radius-card-medium);
+
+        gap: layout.space(60);
+    }
+}
+
+.sd-media-multicolumn--framed-cards .sd-media-multicolumn__items {
+    gap: layout.space(12);
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(20);
+    }
+}
+
+.sd-media-multicolumn--framed-cards .sd-media-multicolumn__item {
+    --sd-section-accent: var(--sd-primary-80);
+    --sd-mmc-ink: var(--sd-neutral-100);
+
+    background-color: var(--sd-neutral-10);
+    border-radius: var(--sd-mmc-radius);
+    box-shadow: var(--sd-shadow-secondary-light-30);
+    flex-direction: row;
+    gap: layout.space(20);
+    padding: layout.space(8);
+
+    @media #{type.$desktop-query} {
+        box-shadow: var(--sd-shadow-secondary-light-50);
+        flex-direction: column;
+        gap: layout.space(24);
+        padding: layout.space(16) layout.space(16) layout.space(24);
+    }
+}
+
+// The slot: Gradient 2 as the backdrop with the product photo over it, clipped
+// to the field radius — 8px is what Figma draws on this slot, and it is the one
+// corner in this section that lands on the field step.
+.sd-media-multicolumn--framed-cards .sd-media-multicolumn__media {
+    align-items: center;
+    aspect-ratio: 88 / 52;
+    background-image: var(--sd-gradient-2);
+    border-radius: var(--sd-radius-field);
+    flex: none;
+    justify-content: center;
+    overflow: hidden;
+    width: 88px;
+
+    @media #{type.$desktop-query} {
+        aspect-ratio: 213 / 126;
+        width: 100%;
+    }
+}
+
+.sd-media-multicolumn--framed-cards .sd-media-multicolumn__image {
+    height: 100%;
+    object-fit: cover;
+}
+
+// 24/30 at both viewports — Figma draws the desktop pair on the mobile row too,
+// so this is fixed rather than responsive.
+//
+// The colour is restated here, and that restatement is load-bearing. The tile is
+// its own white surface, so it re-declares --sd-section-accent above — but a
+// custom property is only read by a `color` declaration that actually wins the
+// cascade, and on the dark band this one did not. `.sd-section--dark
+// :is(h1,h2,h3,h4,h5,h6)` in components/_section.scss is (0,1,1) and the base
+// `.sd-media-multicolumn__title { color: var(--sd-section-accent) }` is (0,1,0),
+// so the blanket inversion outbid it and the titles rendered Neutral/10 on a
+// Neutral/10 tile — invisible at both viewports. Cards and Carousel escape only
+// because their own title rules are (0,2,0) *and* set a colour; this one set the
+// type step alone.
+//
+// Rule of thumb for this codebase: any element that sits on a card's own light
+// background inside a section that can be dropped on --dark must both
+// re-declare the accent and restate `color` at a specificity that beats
+// (0,1,1). Re-declaring the property without restating the colour is a silent
+// no-op.
+.sd-media-multicolumn--framed-cards .sd-media-multicolumn__title {
+    @include type.title("small", sans, desktop);
+
+    color: var(--sd-section-accent);
+}
+
+.sd-media-multicolumn--framed-cards .sd-media-multicolumn__body {
+    text-align: left;
+
+    @media #{type.$desktop-query} {
+        text-align: center;
+    }
+}
+
+// =============================================================================
+// 4. The rail — Media Cards on mobile, Carousel at both widths
+// =============================================================================
+//
+// A native horizontal scroller. The dots and arrows are enhancements over it,
+// not the only way through the list: the track scrolls by touch, trackpad,
+// scrollbar and keyboard with no JavaScript.
+
+.sd-media-multicolumn__carousel {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(20);
+    width: 100%;
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(24);
+    }
+}
+
+// The controls row is always in the markup, but everything inside it can be
+// hidden — the dots and arrows both ship `hidden` until the behaviour binds
+// them, and Media Cards renders no arrows at all. An empty controls row is still
+// a flex item, so it collected the carousel's gap and left 20 / 24px of dead
+// space under the rail (measured: carouselH 292, trackH 268, controlsH 0).
+// Collapse the gap when there is nothing in the row to space away from.
+.sd-media-multicolumn__carousel:not(:has(.sd-media-multicolumn__controls > :not([hidden]))) {
+    gap: 0;
+}
+
+@media #{type.$desktop-query} {
+    // Above the breakpoint the dots are display: none, so the arrow pair is the
+    // only control that can occupy the row: present, bound and not hidden. Media
+    // Cards never renders one, and the behaviour hides it when the rail has
+    // nothing to scroll, so both cases collapse here.
+    .sd-media-multicolumn__carousel:not(:has(.sd-media-multicolumn__arrows:not([hidden]))) {
+        gap: 0;
+    }
+}
+
+// Figma draws three 313px cards inside a 393px frame — the track overflows on
+// purpose so the next card peeks. Negative inline margin plus matching padding
+// bleeds it past the section gutter without the first card losing its own, and
+// scroll-padding keeps a snapped card off the edge.
+//
+// Above the breakpoint the plain card grid stops scrolling entirely; only the
+// Carousel keeps its scroller, because only it has arrows to drive one.
+.sd-media-multicolumn__track {
+    margin-inline: -#{layout.space(16)};
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    padding-inline: layout.space(16);
+    scroll-padding-inline: layout.space(16);
+    scroll-snap-type: x mandatory;
+    width: 100%;
+
+    @media #{type.$desktop-query} {
+        margin-inline: 0;
+        overflow-x: visible;
+        padding-inline: 0;
+        scroll-snap-type: none;
+    }
+}
+
+.sd-media-multicolumn--carousel .sd-media-multicolumn__track {
+    @media #{type.$desktop-query} {
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+    }
+}
+
+.sd-media-multicolumn--rail .sd-media-multicolumn__items {
+    flex-direction: row;
+    gap: layout.space(16);
+    width: max-content;
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(20);
+        width: 100%;
+    }
+}
+
+.sd-media-multicolumn--rail .sd-media-multicolumn__item {
+    scroll-snap-align: start;
+    width: $card-mobile-width;
+
+    @media #{type.$desktop-query} {
+        width: auto;
+    }
+}
+
+// The Carousel stays a rail above the breakpoint, so its cards are sized to fit
+// exactly `--sd-mmc-columns` across the track and anything past that scrolls —
+// which is what gives the arrows something to do. A grid would have wrapped the
+// fifth card onto a second row and left the arrows inert.
+.sd-media-multicolumn--carousel .sd-media-multicolumn__items {
+    @media #{type.$desktop-query} {
+        gap: $card-gap;
+        grid-auto-columns: calc((100% - #{$card-gap} * (var(--sd-mmc-columns) - 1)) / var(--sd-mmc-columns));
+        grid-auto-flow: column;
+        grid-template-columns: none;
+        width: 100%;
+    }
+}
+
+// -- Controls
+
+.sd-media-multicolumn__controls {
+    align-items: center;
+    display: flex;
+}
+
+// Rendered `hidden` by the server, because prev/next cannot work without
+// JavaScript and a dead control is worse than an absent one. The [hidden] rule
+// carries higher specificity than the display rules below it, so unhiding is the
+// script's single job.
+.sd-media-multicolumn__arrows {
+    display: none;
+    gap: layout.space(8);
+
+    @media #{type.$desktop-query} {
+        display: flex;
+    }
+}
+
+.sd-media-multicolumn__arrows[hidden] {
+    display: none;
+}
+
+.sd-media-multicolumn__arrow {
+    align-items: center;
+    background-color: var(--sd-primary-60);
+    border: 0;
+    border-radius: var(--sd-radius-pill);
+    color: var(--sd-neutral-10);
+    cursor: pointer;
+    display: inline-flex;
+    height: $arrow-size;
+    justify-content: center;
+    padding: layout.space(4);
+    width: $arrow-size;
+}
+
+.sd-media-multicolumn__arrow[aria-disabled="true"] {
+    opacity: 0.4;
+}
+
+.sd-media-multicolumn__chevron {
+    height: $arrow-icon-size;
+    width: $arrow-icon-size;
+}
+
+// Dots are the mobile counterpart of the desktop arrows, so they swap over at
+// the same breakpoint. Figma draws none on the desktop carousel.
+.sd-media-multicolumn__dots {
+    display: flex;
+    gap: layout.space(4);
+    list-style: none;
+    padding: 0;
+
+    @media #{type.$desktop-query} {
+        display: none;
+    }
+}
+
+.sd-media-multicolumn__dots[hidden] {
+    display: none;
+}
+
+// The visible dot is the 8px circle Figma draws; the 4px of padding around it,
+// clipped out of the background, widens the tap target to 16px without moving
+// the dots apart — centre-to-centre stays at the drawn 12px gap plus 8px dot.
+.sd-media-multicolumn__dot {
+    background-clip: content-box;
+    background-color: var(--sd-neutral-40);
+    border: 0;
+    border-radius: var(--sd-radius-pill);
+    box-sizing: content-box;
+    cursor: pointer;
+    display: block;
+    height: $dot-size;
+    padding: layout.space(4);
+    width: $dot-size;
+}
+
+.sd-media-multicolumn__dot[aria-current="true"] {
+    background-color: var(--sd-primary-60);
+}

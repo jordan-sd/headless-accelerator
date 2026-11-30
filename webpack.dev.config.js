@@ -1,5 +1,6 @@
 const path = require('path');
-const webpack = require('webpack');
+const webpack = require('webpack')
+const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const WorkboxPlugin = require('workbox-webpack-plugin');
 const dotenv = require('dotenv');
 
@@ -62,8 +63,11 @@ module.exports = {
             {
                 test: /\.s[ac]ss$/i,
                 use: [
-                    // Creates `style` nodes from JS strings
-                    "style-loader",
+                    // Extracts CSS to public/css/site.css, linked from <head>
+                    // by renderDocument(). Not style-loader: the edge function
+                    // server-renders content, so CSS injected from JavaScript
+                    // would mean a flash of unstyled markup on every page.
+                    MiniCssExtractPlugin.loader,
                     // Translates CSS into CommonJS
                     {
                         loader: "css-loader",
@@ -96,6 +100,7 @@ module.exports = {
         ],
     },
     plugins: [
+        new MiniCssExtractPlugin({ filename: 'css/site.css' }),
         new webpack.DefinePlugin(envKeys),
         new WorkboxPlugin.GenerateSW({
             swDest: './service-worker.js',

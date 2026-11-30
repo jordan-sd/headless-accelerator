@@ -1,0 +1,122 @@
+// =============================================================================
+// Text / Header+Subhead
+// =============================================================================
+//
+// Figma: Text / Header+Subhead (2465:11413). A centred two-run heading over a
+// centred subhead, in two sizes.
+//
+// The two sizes do not scale one type step across viewports, they swap steps —
+// Large is xxl on desktop and large on mobile, Small is xl and medium — which is
+// what $mobile-step exists for. Measured pairs, confirmed against the Figma
+// frames: 60/68 -> 32/38 and 48/54 -> 24/30 for the heading, 32/38 -> 24/30 and
+// 24/30 -> 20/26 for the subhead.
+//
+// No background here. The Figma frame sits on Primary/10, but that is a surface
+// the `section` wrapper owns and an editor picks.
+//
+// =============================================================================
+
+@use "../theme/tokens" as *;
+@use "../foundation/type" as type;
+@use "../foundation/layout" as layout;
+
+// Figma draws the header container at a fixed 1040px, which is wider than the
+// 960px container. It therefore only binds on a Full Bleed section; inside a
+// Contained one the container is still the narrower constraint.
+$header-width: 1040px;
+
+.sd-text-header-subhead {
+    margin-inline: auto;
+    max-width: $header-width;
+    text-align: center;
+    @include layout.stack(16);
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(24);
+    }
+}
+
+// The two heading runs are laid out rather than flowed, because Figma spaces
+// them with a frame gap and stacks them at one viewport. Flex collapses the
+// whitespace between the spans, so the markup keeps a real space for the
+// accessible name and for copied text without it showing up as a double gap.
+.sd-text-header-subhead__heading {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+// Run 1: Lato 700 in the brand ink.
+//
+// Figma specifies Primary/80, which is the dark band's own background — reading
+// the surface accent instead keeps the heading legible wherever an editor drops
+// the section. On White, Light Grey and Brand Tint it resolves to exactly the
+// Primary/80 the design asks for.
+.sd-text-header-subhead__lead {
+    color: var(--sd-section-accent);
+    font-family: $sd-font-family-sans;
+}
+
+// Run 2: PT Serif 700 filled with Gradient 1. The fallback colour matters — see
+// type.gradient-text — so it gets the same accent as run 1 rather than the
+// mixin's Primary/80 default.
+.sd-text-header-subhead__emphasis {
+    font-family: $sd-font-family-serif;
+    @include type.gradient-text(1, var(--sd-section-accent));
+}
+
+// The gradient run is suppressed on the dark surface. gradient-text's fallback
+// only applies where `background-clip: text` is unsupported, so on a supporting
+// browser Gradient 1 still won here and its first stop (#543cdd) measured
+// 1.78:1 against Primary/80 — visibly unreadable. Falling back to the flat
+// surface accent keeps it legible and consistent with the lead run beside it.
+//
+// Figma never draws this section on a dark band, so there is no specified
+// answer. If the gradient flourish matters here, the light-tint gradients
+// (4, 5, 6) would carry it legibly — a designer decision, not one to make in a
+// stylesheet.
+.sd-section--dark .sd-text-header-subhead__emphasis {
+    background-image: none;
+    color: var(--sd-section-accent);
+}
+
+.sd-text-header-subhead__subhead {
+    color: var(--sd-section-accent);
+}
+
+// -- Large: desktop xxl / mobile large, with the two runs stacked on mobile.
+//
+// Column direction needs centre alignment: a stretched flex item would run the
+// gradient the full width of the container rather than the width of the text.
+.sd-text-header-subhead--large .sd-text-header-subhead__heading {
+    align-items: center;
+    flex-direction: column;
+    gap: 0;
+    @include type.title("xxl", $mobile-step: "large");
+
+    @media #{type.$desktop-query} {
+        align-items: baseline;
+        flex-direction: row;
+        gap: layout.space(12);
+    }
+}
+
+.sd-text-header-subhead--large .sd-text-header-subhead__subhead {
+    @include type.subtitle("medium");
+}
+
+// -- Small: desktop xl / mobile medium, and the runs stay in a row at both
+// viewports, tightening from 12px to 4px on mobile.
+.sd-text-header-subhead--small .sd-text-header-subhead__heading {
+    gap: layout.space(4);
+    @include type.title("xl", $mobile-step: "medium");
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(12);
+    }
+}
+
+.sd-text-header-subhead--small .sd-text-header-subhead__subhead {
+    @include type.subtitle("small");
+}

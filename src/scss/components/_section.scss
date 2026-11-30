@@ -1,0 +1,164 @@
+// =============================================================================
+// Section wrapper
+// =============================================================================
+//
+// The band around every piece of page content: surface colour, vertical
+// spacing, width. Rendered by netlify/lib/sections/wrapper.js from the `section`
+// content type's editorial enums.
+//
+// Vertical spacing is a per-section choice because Figma makes it one — 40, 60,
+// 80 and 100 all appear across the section library, so there is no single
+// correct value to bake in.
+//
+// =============================================================================
+
+@use "sass:list";
+@use "../foundation/layout" as layout;
+@use "../foundation/type" as type;
+
+.sd-section {
+    // The accent ink for whatever sits on this surface. A section reads this
+    // instead of naming a brand colour directly, so dropping it onto the dark
+    // band cannot paint brand-on-brand — which is exactly what the highlighted
+    // heading run did before this existed.
+    --sd-section-accent: var(--sd-primary-80);
+
+    position: relative;
+}
+
+.sd-section__inner {
+    position: relative;
+    z-index: 1;
+}
+
+// Full Bleed describes the *background*, which is painted on .sd-section itself,
+// not on this content well. Text running hard to the viewport edge is never
+// right — measured at 0 inset on a 390px screen before this — so the well keeps
+// the same gutter the container uses.
+//
+// Figma does draw genuinely edge-to-edge content (Reviews-Full Width bleeds its
+// carousel), so a section that needs that opts out explicitly rather than every
+// section paying for it.
+.sd-section__inner--full {
+    padding-inline: 16px;
+    width: 100%;
+}
+
+.sd-section__inner--full.sd-section__inner--flush {
+    padding-inline: 0;
+}
+
+// -- Surfaces
+.sd-section--white {
+    background-color: var(--sd-neutral-10);
+}
+
+.sd-section--light {
+    background-color: var(--sd-neutral-20);
+}
+
+.sd-section--brand {
+    background-color: var(--sd-primary-20);
+}
+
+// The dark surface inverts the text colours its children inherit, so a section
+// does not need to know which surface it was dropped onto.
+.sd-section--dark {
+    // Secondary/40 is the accent Figma uses on this surface in the footer.
+    --sd-section-accent: var(--sd-secondary-40);
+
+    background-color: var(--sd-primary-80);
+    color: var(--sd-neutral-10);
+}
+
+// These two are DEFAULTS, not overrides, and the `:where()` is what makes them
+// so. Both selectors weigh (0,0,1) — element-only — so they sit above
+// foundation/_reset.scss's `h1…h6 { color: var(--sd-neutral-100) }` and
+// `a { color: var(--sd-primary-70) }` on source order, and below any section's
+// own `.sd-x__title { … }` at (0,1,0).
+//
+// That ordering is the whole point. Written as plain `.sd-section--dark :is(…)`
+// these weighed (0,1,1) and beat every section partial, which produced a defect
+// class that cost five sections to find one at a time: a section would set
+// `--sd-section-accent` on a light card sitting on the dark band, and the custom
+// property would be correct while the `color` declaration that reads it had
+// already lost. The visible results were white-on-white clinician names in
+// Trust / Team, white-on-white tile titles in Media / Multicolumn's Framed
+// Cards, and a silently inert accent in Text / Disclosure and Text / List.
+//
+// A section that wants the band's white ink still gets it by saying nothing. A
+// section that has decided — because it paints its own panel, or because Figma
+// gives it an accent — now wins by default instead of having to out-specify the
+// band. Do not remove the `:where()` to "fix" a section: that is the trap.
+//
+// The `:not(.sd-button)` is a second, narrower rule of the same kind. A button
+// owns its palette — `.sd-button--orange` pairs a Secondary/40 fill with a
+// Neutral/100 label — and the band repainting that label white measured about
+// 1.4:1. `a:where(:not(.sd-button))` keeps the exclusion without letting the
+// `:not()` argument's class raise the whole selector back to (0,1,1).
+:where(.sd-section--dark) :is(h1, h2, h3, h4, h5, h6) {
+    color: var(--sd-neutral-10);
+}
+
+:where(.sd-section--dark) a:where(:not(.sd-button)) {
+    color: var(--sd-neutral-10);
+}
+
+// -- Spacing
+//
+// (desktop, mobile). Figma steps section padding down one notch on mobile: the
+// Text / Content band is 60 desktop and 40 mobile, Text / Header+Subhead is 80
+// and 60. Emitting one symmetric value at every width — which is what this did
+// before — left every section 20-40px too tall on a phone.
+//
+// Top and bottom are equal here. Some Figma sections are asymmetric
+// (Header+Subhead is 80/60, Multicolumn 80/100), but that is a per-section
+// design detail and this enum is an editor control; a section that needs it
+// overrides padding-block in its own partial and says why.
+$spacing: (
+    "none": (0, 0),
+    "small": (40, 24),
+    "medium": (60, 40),
+    "large": (80, 60),
+    "xlarge": (100, 80),
+);
+
+@each $name, $pair in $spacing {
+    $desktop: list.nth($pair, 1);
+    $mobile: list.nth($pair, 2);
+
+    .sd-section--space-#{$name} {
+        @if $mobile == 0 {
+            padding-block: 0;
+        } @else {
+            padding-block: layout.space($mobile);
+        }
+
+        @media #{type.$desktop-query} {
+            @if $desktop == 0 {
+                padding-block: 0;
+            } @else {
+                padding-block: layout.space($desktop);
+            }
+        }
+    }
+}
+
+// -- Background image
+//
+// An <img> rather than a CSS background, so it is responsive, lazy-loadable and
+// carries the asset's own alt text. object-fit does the work background-size
+// would have done.
+.sd-section--has-background {
+    color: var(--sd-neutral-10);
+}
+
+.sd-section__background {
+    height: 100%;
+    inset: 0;
+    object-fit: cover;
+    position: absolute;
+    width: 100%;
+    z-index: 0;
+}
+

@@ -1,0 +1,167 @@
+// =============================================================================
+// Reset and element defaults
+// =============================================================================
+//
+// A reset plus the base look of unstyled HTML, so rich text from Contentful
+// renders correctly without a section having to style every tag itself.
+//
+// Every value here comes from a token. Colours use the `--sd-*` custom
+// properties rather than the Sass maps, so the Contentful `customStyles` field
+// can override them at runtime — global/css-vars.scss emits them on :root.
+//
+// =============================================================================
+
+@use "../theme/tokens" as *;
+@use "type" as type;
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+// Opt into the browser's own spacing rather than zeroing everything and
+// rebuilding it: only the elements this project actually renders are reset.
+body,
+h1, h2, h3, h4, h5, h6,
+p,
+figure,
+blockquote,
+dl, dd,
+ul, ol {
+    margin: 0;
+}
+
+html {
+    // Honour the reading preference in the OS instead of forcing 16px.
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    background-color: var(--sd-neutral-10);
+    color: var(--sd-neutral-80);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    @include type.paragraph("medium");
+}
+
+// -- Headings
+//
+// Sizes descend with the document outline so rich text is legible without
+// per-section rules. A section that needs a different size says so explicitly;
+// it should not rely on which heading level it happens to use.
+h1, h2, h3, h4, h5, h6 {
+    color: var(--sd-neutral-100);
+    text-wrap: balance;
+}
+
+// Only steps that Figma publishes for *both* viewports are used here. The xxl
+// and xl steps have no Mobile/Title style, so $sd-title-scale falls back to
+// their desktop pair — a 48px h1 on a phone. Figma omitting them reads as "do
+// not use these on mobile", not "use them at full size", so they are reserved
+// for sections that opt in explicitly and handle their own mobile treatment,
+// like a hero. Defaults stay safe.
+h1 { @include type.title("large"); }
+h2 { @include type.title("medium"); }
+h3 { @include type.title("small"); }
+h4 { @include type.title("xsmall"); }
+h5 { @include type.list-text("large", $sd-font-weight-bold); }
+h6 { @include type.list-text("medium", $sd-font-weight-bold); }
+
+// -- Copy
+p {
+    text-wrap: pretty;
+}
+
+strong, b {
+    font-weight: $sd-font-weight-bold;
+}
+
+// Deliberately not styled here. A <ul> is structural at least as often as it is
+// prose — nav rows, footer columns, tag lists are all lists — and giving every
+// one of them body-list typography and an indent leaked into all of them, most
+// visibly as a 4px misalignment across the header nav. List styling belongs
+// with the other rich-text rules, scoped to .sd-rich-text in foundation/layout.
+
+blockquote {
+    border-left: 4px solid var(--sd-primary-60);
+    padding-left: 20px;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--sd-neutral-40);
+    margin-block: 32px;
+}
+
+// -- Links
+a {
+    color: var(--sd-primary-70);
+    text-decoration: underline;
+}
+
+a:hover {
+    color: var(--sd-primary-80);
+}
+
+// -- Media
+img, picture, video, canvas, svg {
+    display: block;
+    max-width: 100%;
+}
+
+img {
+    height: auto;
+}
+
+// -- Forms
+//
+// Inputs do not inherit type from the page, so state it. components/_fields.scss
+// handles the rest of the field's appearance.
+input, button, textarea, select {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+// -- Tables
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th, td {
+    border-bottom: 1px solid var(--sd-neutral-40);
+    padding: 12px 16px;
+    text-align: left;
+}
+
+th {
+    color: var(--sd-neutral-100);
+    font-weight: $sd-font-weight-bold;
+}
+
+// -- Focus
+//
+// One visible focus ring for everything, only for keyboard users. Never remove
+// this without replacing it.
+:focus-visible {
+    outline: 2px solid var(--sd-primary-60);
+    outline-offset: 2px;
+}
+
+// -- Motion
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}

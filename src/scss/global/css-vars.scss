@@ -3,12 +3,13 @@
 // =============================================================================
 //
 // Generated from the maps in theme/_tokens.scss, so this file never needs
-// hand-editing when a brand value changes.
+// hand-editing when a brand value changes. The maps are pulled in directly
+// with `@use` below, so this file no longer depends on site.scss import order.
 //
 // These exist because two consumers can't reach Sass variables:
 //   1. The Contentful `settings.customStyles` field, injected raw into <head>
 //      by renderHead() in netlify/edge-functions/index.js.
-//   2. Runtime-rendered markup in src/components/*.js.
+//   2. Server-rendered section markup in netlify/edge-functions/index.js.
 //
 // Naming: --sd-<ramp>-<step>, --sd-gradient-<n>, --sd-shadow-<tint>-<level>-<depth>.
 //
@@ -17,6 +18,7 @@
 @use "sass:list";
 @use "sass:map";
 @use "sass:meta";
+@use "../theme/tokens" as *;
 
 :root {
     // -- Color ramps: --sd-primary-60, --sd-neutral-100, …
@@ -53,8 +55,15 @@
     --sd-font-weight-regular: #{$sd-font-weight-regular};
     --sd-font-weight-bold: #{$sd-font-weight-bold};
 
+    // -- Off-ramp values (see theme/_tokens.scss section 4b)
+    --sd-divider: #{$sd-divider};
+
     // -- Shape
     --sd-radius-tag: #{$sd-radius-tag};
     --sd-radius-field: #{$sd-radius-field};
     --sd-radius-pill: #{$sd-radius-pill};
+    --sd-radius-card-small: #{$sd-radius-card-small};
+    --sd-radius-card-medium: #{$sd-radius-card-medium};
+    --sd-radius-card-large: #{$sd-radius-card-large};
+    --sd-radius-card-xlarge: #{$sd-radius-card-xlarge};
 }

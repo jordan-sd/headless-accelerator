@@ -1,0 +1,928 @@
+// =============================================================================
+// Text / Comparison
+// =============================================================================
+//
+// Figma: Text / Comparison (3332:2586) — eight plain FRAMEs: Comparison-Versus,
+// Comparison-Cards, Comparison-Descriptive Table and Comparison-Simple Table,
+// each drawn twice by hand at 1440 and 390.
+//
+// There is no COMPONENT_SET and no Device axis anywhere in the section, so the
+// two drawings are not a published responsive behaviour: every value swap below
+// is authored from the two frames at the type breakpoint, which is the only
+// breakpoint the foundation publishes and where the type steps change anyway.
+//
+// What is deliberately NOT here
+// -----------------------------
+// The four frame fills (Neutral/10 for Versus and Cards, Primary/10 for
+// Descriptive Table, Primary/20 for Simple Table) and the 80/240 and 60/16 frame
+// padding. Surface, vertical rhythm and content width belong to the `section`
+// wrapper and are an editor's choice, so this file sets no background and no
+// vertical padding on its root. The section node's own Accent/90 fill is Figma
+// chrome and is not shipped at all.
+//
+// The panels, cards and highlighted table columns are their own light surfaces,
+// so each one re-declares `--sd-section-accent` rather than inheriting the
+// band's — otherwise a section dropped on the dark surface paints Secondary/40
+// text on a Primary/20 panel. Same arrangement as Trust / Team's stacked cards,
+// and for the same reason.
+//
+// Deviations from the drawings, all of them arithmetic in the file rather than
+// choices made here:
+//   * Both Table presentations are a real <table>, which the content model
+//     requires for the row/column association. So the label column's asymmetric
+//     94px/70px top padding is not reproduced — a table row aligns its label
+//     with its cells structurally, which is what that padding was faking.
+//   * The Simple Table highlighted column gets no shadow. Figma specifies
+//     --sd-shadow-neutral-light-30 on it, but a column is not one box in a real
+//     table: a per-cell shadow draws a dark band between every pair of cells.
+//     The Secondary/20 tint and the Secondary/40 border still mark the column.
+//   * Figma draws the mobile Simple Table 700px wide and the mobile Descriptive
+//     Table's own columns 512px wide inside a 390px frame — both overflow their
+//     own viewport. Each table therefore carries a floor width taken from the
+//     drawn columns ($simple-min-width, $descriptive-min-width) and its scroll
+//     container absorbs whatever will not fit, rather than the page scrolling
+//     sideways or the columns compressing to nothing.
+//   * Versus mobile draws a 9px gap between the panels and 8px of side padding
+//     on the negative panel against 12px on the positive. 9px is off the
+//     measured spacing scale and the asymmetry reads as a slip, so both are
+//     regularised to the scale. The 28px gap between desktop feature rows and
+//     card list rows is off the scale too, and takes its 30px step.
+//   * Mobile Cards nests the heading's second run beside the word "for". That is
+//     the drawn copy breaking, not a layout rule, so the runs stack as they do
+//     in the other three.
+//
+// No interactive states exist in the file — nothing is a link or a button and no
+// hover, focus or active frame is drawn — so the only focus treatment here is
+// the global :focus-visible ring the scroll container inherits from
+// foundation/_reset.scss.
+//
+// =============================================================================
+
+@use "../theme/tokens" as *;
+@use "../foundation/type" as type;
+@use "../foundation/layout" as layout;
+
+// Radii: the panel, card and table-card corners are 20px
+// (--sd-radius-card-large) and the table columns 12px (--sd-radius-card-small).
+// Mobile steps the panel down to the small step; the cards keep 20px at both
+// widths. The tinted column's corners are split across cells — the header cell
+// rounds the top pair and the last body cell the bottom pair.
+
+// The gradient bar under a panel or card title: 100x6 desktop, 60x6 in the
+// mobile Versus panels. Geometry, not a token — Figma publishes no size scale.
+$rule-height: 6px;
+$rule-width: 100px;
+$rule-width-mobile: 60px;
+
+// The bare Simple Table cross is drawn at a fixed 14x14 with no circle behind
+// it, so it is the one glyph that is not a fraction of its marker.
+$bare-cross-size: 14px;
+
+// The floor width of each table — what makes the scroll container this file
+// already describes actually engage. `width: 100%` on an auto-layout table does
+// not overflow: it compresses instead, and at 390 that measured Simple's four
+// product columns at 46px against the drawn 121 (with the reset's
+// `max-width: 100%` then crushing the 97x44 logo to 20x44), and Descriptive's
+// value columns at 104px against the drawn 180 with no overflow at all, so
+// nothing scrolled and every cell set two words per line.
+//
+// Simple Table is the 700px Figma draws inside the 390px frame. Descriptive is
+// arithmetic from its own frame, because Figma draws that one as columns rather
+// than as a table width: the 120px label column, two 180px value columns and the
+// four 16px border-spacing gutters.
+$simple-min-width: 700px;
+$descriptive-min-width: 544px;
+
+// -- Root
+//
+// A centred column: the header block, then the comparison body.
+.sd-text-comparison {
+    // Marker dressings. `tick` and `cross` are the two Functional | Check
+    // dressings that vary by presentation and by column; `partly` is fixed
+    // because only Simple Table draws it.
+    --sd-tc-tick-fill: var(--sd-primary-60);
+    --sd-tc-tick-ink: var(--sd-neutral-10);
+    --sd-tc-cross-fill: var(--sd-neutral-50);
+    --sd-tc-cross-ink: var(--sd-neutral-20);
+    --sd-tc-marker: 20px;
+
+    // The rule under a panel or card title: Gradient 1 on the emphasised side,
+    // flat Neutral/50 on the other, which switches the image off.
+    --sd-tc-rule-fill: var(--sd-neutral-50);
+    --sd-tc-rule-image: var(--sd-gradient-1);
+
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(40);
+    width: 100%;
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(60);
+    }
+}
+
+// -- Header block
+
+.sd-text-comparison__header {
+    @include layout.stack(16);
+
+    text-align: center;
+    width: 100%;
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(24);
+    }
+}
+
+// The two heading runs are laid out rather than flowed: Figma stacks them with a
+// frame gap in three of the four presentations. Flex collapses the whitespace
+// between the spans, so the markup keeps a real space for the accessible name
+// and for copied text without it showing as a double gap. Centre alignment
+// matters in a column — a stretched item would run the gradient the full width
+// of the container rather than the width of the text.
+//
+// title/xxl has no published mobile pair, so mobile names title/large
+// explicitly: 60/68 desktop, 32/38 mobile, exactly the two drawn styles.
+.sd-text-comparison__heading {
+    @include type.title("xxl", $mobile-step: "large");
+
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    justify-content: center;
+}
+
+// Run 1: Lato 700. Figma specifies Primary/80, which is also the dark band's own
+// background — reading the surface accent instead keeps the heading legible
+// wherever an editor drops the section, and resolves to exactly Primary/80 on
+// the light surfaces the design draws.
+.sd-text-comparison__heading-lead {
+    color: var(--sd-section-accent);
+    font-family: $sd-font-family-sans;
+}
+
+// Run 2: PT Serif 700 filled with Gradient 1, an exact match for the Figma fill
+// — every gradient in this section is Gradient/1. The fallback colour matters
+// (see type.gradient-text), so it takes the same accent as run 1 rather than the
+// mixin's Primary/80 default.
+.sd-text-comparison__heading-emphasis {
+    @include type.gradient-text(1, var(--sd-section-accent));
+
+    font-family: $sd-font-family-serif;
+}
+
+// Gradient 1's first stop (#543cdd) measures 1.78:1 against Primary/80, so on
+// the dark surface the gradient is suppressed and the run falls back to the flat
+// accent. Figma never draws this section on a dark band; carrying the flourish
+// there would mean one of the light gradients, which is a designer's call.
+.sd-section--dark .sd-text-comparison__heading-emphasis {
+    background-image: none;
+    color: var(--sd-section-accent);
+}
+
+// subtitle/small resolves 24/30 -> 20/26, which is both drawn styles.
+.sd-text-comparison__subhead {
+    @include type.subtitle("small");
+
+    color: var(--sd-section-accent);
+}
+
+.sd-text-comparison__body {
+    width: 100%;
+}
+
+// Only the Simple Table sets the two runs inline, and only at desktop.
+@media #{type.$desktop-query} {
+    .sd-text-comparison--simple-table .sd-text-comparison__heading {
+        align-items: baseline;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: layout.space(12);
+    }
+}
+
+// =============================================================================
+// Shared parts: markers, rules, images
+// =============================================================================
+
+// The published Functional | Check component is a circle at the pill radius with
+// a stroked glyph inside it. One element carries the circle as a background and
+// the glyph colour as `color`, so the four Figma dressings are four pairs of
+// custom properties rather than four sets of markup. The accessible name is the
+// .sr-only text the renderer emits beside it.
+.sd-text-comparison__marker {
+    align-items: center;
+    border-radius: var(--sd-radius-pill);
+    display: inline-flex;
+    flex: none;
+    height: var(--sd-tc-marker);
+    justify-content: center;
+    vertical-align: middle;
+    width: var(--sd-tc-marker);
+}
+
+// Tick 12x8 in a 24px circle at desktop, 9x6 in 16px and 10x7 in 20px on mobile;
+// the cross 9x9 in 24px. Both are close enough to one fraction of the circle
+// that a percentage holds every drawn pair, and it keeps the glyph in proportion
+// at whatever size a presentation sets.
+.sd-text-comparison__glyph {
+    height: auto;
+    width: 50%;
+}
+
+.sd-text-comparison__glyph--cross {
+    width: 38%;
+}
+
+.sd-text-comparison__marker--yes {
+    background-color: var(--sd-tc-tick-fill);
+    color: var(--sd-tc-tick-ink);
+}
+
+// Dressing C used as its own state: a grey tick, drawn only by Simple Table.
+// Every other presentation resolves "partly" to the cross in the renderer, so
+// this needs no per-presentation variant.
+.sd-text-comparison__marker--partly {
+    background-color: var(--sd-neutral-60);
+    color: var(--sd-neutral-10);
+}
+
+.sd-text-comparison__marker--no {
+    background-color: var(--sd-tc-cross-fill);
+    color: var(--sd-tc-cross-ink);
+}
+
+.sd-text-comparison__rule {
+    background-color: var(--sd-tc-rule-fill);
+    background-image: var(--sd-tc-rule-image);
+    border-radius: var(--sd-radius-pill);
+    display: block;
+    height: $rule-height;
+    width: $rule-width;
+}
+
+// `align-self` here is not cosmetic. The Cards icon sits in a column flex
+// container, where the default `align-items: normal` stretches it to the card's
+// content width — measured 382x64 at 1440 against the drawn 64x64 — and
+// `width: auto` cannot defend against a stretch. The fixture's SVG letterboxes
+// so it merely looks centred; a Contentful raster distorts.
+.sd-text-comparison__image {
+    align-self: flex-start;
+    display: block;
+    width: auto;
+}
+
+// =============================================================================
+// Versus
+// =============================================================================
+//
+// Two facing panels with a "VS" between them at desktop. The panels stay side by
+// side on mobile — this is the one presentation that does not stack, which is
+// what both frames draw.
+
+.sd-text-comparison--versus {
+    // Dressing A: a white circle with a Secondary/60 tick.
+    --sd-tc-tick-fill: var(--sd-neutral-10);
+    --sd-tc-tick-ink: var(--sd-secondary-60);
+    --sd-tc-marker: 16px;
+
+    @media #{type.$desktop-query} {
+        --sd-tc-marker: 24px;
+    }
+}
+
+.sd-text-comparison__panels {
+    display: flex;
+    gap: layout.space(8);
+    justify-content: center;
+    width: 100%;
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(40);
+        justify-content: space-between;
+    }
+}
+
+// The transparent border is not decoration: only the emphasised panel is drawn
+// with a stroke, and without a matching border here the two panels would differ
+// by a pixel in height and width.
+.sd-text-comparison__panel {
+    --sd-section-accent: var(--sd-primary-80);
+    --sd-tc-title-ink: var(--sd-neutral-70);
+    --sd-tc-rule-image: none;
+
+    background-color: var(--sd-neutral-20);
+    border: 1px solid transparent;
+    border-radius: var(--sd-radius-card-small);
+    color: var(--sd-neutral-70);
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: layout.space(24);
+    padding: layout.space(24) layout.space(12);
+
+    @media #{type.$desktop-query} {
+        border-radius: var(--sd-radius-card-large);
+        gap: layout.space(40);
+        max-width: 420px;
+        padding: layout.space(60) layout.space(40);
+    }
+}
+
+.sd-text-comparison__panel--highlight {
+    --sd-tc-title-ink: var(--sd-section-accent);
+    --sd-tc-rule-image: var(--sd-gradient-1);
+
+    background-color: var(--sd-primary-20);
+    border-color: var(--sd-neutral-10);
+    box-shadow: var(--sd-shadow-neutral-light-10);
+    color: var(--sd-neutral-100);
+
+    @media #{type.$desktop-query} {
+        box-shadow: var(--sd-shadow-neutral-light-30);
+    }
+}
+
+.sd-text-comparison__panel-header {
+    @include layout.stack(8);
+
+    padding-inline: layout.space(8);
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(12);
+        padding-inline: 0;
+    }
+}
+
+// Two classes deep on purpose. components/_section.scss inverts the dark band's
+// ink with `.sd-section--dark :is(h1,…,h6)` at (0,1,1); a panel title is an h3
+// and would lose at (0,1,0), rendering white on a Primary/20 panel. The panel
+// already re-declares the accent — this only buys the heading the chance to read
+// it.
+.sd-text-comparison__panel .sd-text-comparison__panel-title {
+    @include type.title("medium", $mobile-step: "small");
+
+    color: var(--sd-tc-title-ink);
+}
+
+.sd-text-comparison__panel .sd-text-comparison__rule {
+    width: $rule-width-mobile;
+
+    @media #{type.$desktop-query} {
+        width: $rule-width;
+    }
+}
+
+// Desktop only, and never announced: the panel titles carry the comparison, and
+// the word read between two headings sounds like one of them.
+.sd-text-comparison__versus-mark {
+    display: none;
+
+    @media #{type.$desktop-query} {
+        @include type.title("xl", $viewport: desktop);
+
+        align-self: center;
+        color: var(--sd-section-accent);
+        display: block;
+        flex: none;
+    }
+}
+
+.sd-text-comparison__features {
+    @include layout.stack(20);
+
+    list-style: none;
+    padding: 0;
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(30);
+    }
+}
+
+// flex-start rather than the frame's CENTER: a one-line marker beside a two-line
+// text column centres the circle against the whole block, where both drawings
+// line its top edge up with the first line of the title.
+.sd-text-comparison__feature {
+    align-items: flex-start;
+    display: flex;
+    gap: layout.space(8);
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(12);
+    }
+}
+
+// The 2px the mobile frame puts above the icon cell, to sit the circle optically
+// on the 20px title line rather than flush with its box.
+.sd-text-comparison__feature .sd-text-comparison__marker {
+    margin-block-start: 2px;
+
+    @media #{type.$desktop-query} {
+        margin-block-start: 0;
+    }
+}
+
+.sd-text-comparison__feature-text {
+    @include layout.stack(4);
+
+    min-width: 0;
+}
+
+// Two different scales, not one step's own pair: desktop is title/xsmall
+// (20/24) and mobile is List/Large/Bold (16/20), so neither can be named once.
+.sd-text-comparison__feature-title {
+    @include type.list-text("large", $sd-font-weight-bold, mobile);
+
+    color: var(--sd-tc-title-ink);
+
+    @media #{type.$desktop-query} {
+        @include type.title("xsmall", $viewport: desktop);
+    }
+}
+
+// list/large -> list/medium's mobile pair: 18/22 desktop, 14/18 mobile, which is
+// both drawn styles.
+.sd-text-comparison__feature-body {
+    @include type.list-text("large", $mobile-step: "medium");
+
+    color: inherit;
+}
+
+// =============================================================================
+// Cards
+// =============================================================================
+//
+// The same two columns as a pair of summary cards — icon, title, rule, summary,
+// then the cell values as a dotted list. This is the presentation that stacks on
+// mobile.
+
+.sd-text-comparison__cards {
+    @include layout.stack(20);
+
+    width: 100%;
+
+    @media #{type.$desktop-query} {
+        flex-direction: row;
+        gap: layout.space(32);
+    }
+}
+
+.sd-text-comparison__card {
+    --sd-section-accent: var(--sd-primary-80);
+    --sd-tc-title-ink: var(--sd-neutral-70);
+    --sd-tc-rule-image: none;
+    --sd-tc-dot: var(--sd-neutral-60);
+
+    // UNRESOLVED in the Figma extraction: the Cards frames are drawn on
+    // Neutral/10 only, where this Neutral/20 fill is the whole boundary and no
+    // stroke or shadow is specified. But surface is an editor's choice and
+    // .sd-section--light is Neutral/20 as well, so on that band the losing card
+    // had no box at all — a two-column comparison with one visible column. The
+    // stroke takes the ramp step below the fill and the shadow the published
+    // depth below the highlighted card's, which reads on all four surfaces
+    // without naming a brand colour. Both are authored here rather than drawn,
+    // and are a designer's call to confirm or replace.
+    background-color: var(--sd-neutral-20);
+    border: 1px solid var(--sd-neutral-40);
+    border-radius: var(--sd-radius-card-large);
+    box-shadow: var(--sd-shadow-neutral-light-10);
+    color: var(--sd-neutral-70);
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: layout.space(32);
+    padding: layout.space(32) layout.space(24);
+
+    @media #{type.$desktop-query} {
+        --sd-tc-dot: var(--sd-neutral-50);
+
+        gap: layout.space(40);
+        padding: layout.space(60) layout.space(40);
+    }
+}
+
+.sd-text-comparison__card--highlight {
+    --sd-tc-title-ink: var(--sd-section-accent);
+    --sd-tc-rule-image: var(--sd-gradient-1);
+    --sd-tc-dot: var(--sd-primary-60);
+
+    background-color: var(--sd-primary-20);
+    border-color: var(--sd-neutral-10);
+    box-shadow: var(--sd-shadow-neutral-light-30);
+    color: var(--sd-neutral-100);
+}
+
+.sd-text-comparison__card-head {
+    @include layout.stack(16);
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(20);
+    }
+}
+
+.sd-text-comparison__card-heading {
+    @include layout.stack(8);
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(12);
+    }
+}
+
+// Two classes deep for the same reason as the panel title — see there.
+.sd-text-comparison__card .sd-text-comparison__card-title {
+    @include type.title("medium");
+
+    color: var(--sd-tc-title-ink);
+}
+
+// Lato 700 at title/xsmall: 20/24 desktop, 18/22 mobile.
+.sd-text-comparison__card-summary {
+    @include type.title("xsmall");
+
+    color: var(--sd-tc-title-ink);
+}
+
+.sd-text-comparison__card-list {
+    @include layout.stack(20);
+
+    list-style: none;
+    padding: 0;
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(30);
+    }
+}
+
+.sd-text-comparison__card-row {
+    align-items: flex-start;
+    display: flex;
+    gap: layout.space(8);
+}
+
+// Cards drops the tick and cross entirely: Figma marks each row with a small
+// circle in a transparent box, coloured by the card rather than by the row's
+// state. A ::before rather than a ::marker, because the box is wider than the
+// dot and holds it centred against the first line.
+.sd-text-comparison__dot {
+    align-items: center;
+    display: inline-flex;
+    flex: none;
+    height: 20px;
+    justify-content: center;
+    width: 20px;
+
+    @media #{type.$desktop-query} {
+        height: 22px;
+        width: 22px;
+    }
+}
+
+.sd-text-comparison__dot::before {
+    background-color: var(--sd-tc-dot);
+    border-radius: var(--sd-radius-pill);
+    content: "";
+    height: 10px;
+    width: 10px;
+
+    @media #{type.$desktop-query} {
+        height: 12px;
+        width: 12px;
+    }
+}
+
+.sd-text-comparison__card-text {
+    @include type.list-text("large");
+
+    color: inherit;
+    min-width: 0;
+}
+
+.sd-text-comparison__image--card-icon {
+    height: 48px;
+
+    @media #{type.$desktop-query} {
+        height: 64px;
+    }
+}
+
+// =============================================================================
+// Descriptive Table and Simple Table
+// =============================================================================
+//
+// One <table>, two dressings. The white card is the scroll container rather than
+// the table, so the card's own padding stays put while the table scrolls inside
+// it — and `border-spacing` supplies the column gutters, which is why the card's
+// inline padding is the drawn value minus that gutter.
+
+// `position: relative` is load-bearing, not decoration. The markers' accessible
+// names are `.sr-only` spans, which global/global.scss makes
+// `position: absolute !important`. An out-of-flow box is clipped only by an
+// ancestor that has both a non-visible overflow AND a place in its
+// containing-block chain, so with a static scroller those spans resolved against
+// `.sd-section__inner` — which is `position: relative` — and escaped the scroll
+// container entirely. Once the table carried a min-width wider than a phone, the
+// rightmost span sat at left: 660px and dragged the whole document: 271px of
+// page-level horizontal scroll at 390, 301px at 360. Making the scroller a
+// containing block puts them back inside the box that clips them.
+.sd-text-comparison__scroller {
+    --sd-section-accent: var(--sd-primary-80);
+
+    background-color: var(--sd-neutral-10);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    padding-block: layout.space(20);
+    position: relative;
+
+    // Both mobile frames run the table wider than the 390px viewport, so at
+    // mobile the card goes full bleed — negative inline margin against the
+    // section container's own 16px gutter — and drops the corner and the shadow
+    // with it, which is what the Descriptive frame draws.
+    //
+    // No width and no max-width, deliberately: an auto-width block is what lets
+    // the negative margins widen the box by 32px. Setting width: 100% would move
+    // it 16px left instead of widening it, which bleeds one edge and short-changes
+    // the other.
+    margin-inline: -#{layout.space(16)};
+
+    @media #{type.$desktop-query} {
+        border-radius: var(--sd-radius-card-large);
+        margin-inline: 0;
+        padding-block: layout.space(32);
+        padding-inline: layout.space(20);
+    }
+}
+
+// The Descriptive card frame is 40 block / 32 inline. The table's own 20px
+// border-spacing already supplies 20 of that inline padding on each side, so the
+// box carries the remaining 12 — the same arithmetic the shared scroller comment
+// describes.
+.sd-text-comparison--descriptive-table .sd-text-comparison__scroller {
+    @media #{type.$desktop-query} {
+        box-shadow: var(--sd-shadow-primary-light-50);
+        padding-block: layout.space(40);
+        padding-inline: layout.space(12);
+    }
+}
+
+// `separate` is what lets a column read as one rounded, tinted block: the header
+// cell carries the top corners, the last body cell the bottom ones, and the
+// horizontal spacing is the column gutter. Vertical spacing stays 0 — a y-gap
+// would cut the tinted column into slices.
+//
+// width: 100% with the default auto layout means the table fits when it can and
+// overflows into the scroller only when its own content will not compress
+// further, so nothing is crushed and the page never scrolls sideways.
+.sd-text-comparison__table {
+    border-collapse: separate;
+    border-spacing: layout.space(16) 0;
+    width: 100%;
+
+    @media #{type.$desktop-query} {
+        border-spacing: layout.space(20) 0;
+    }
+}
+
+// The label column's header slot names nothing, so it is an empty <td> rather
+// than a <th>, and it carries no padding of its own.
+//
+// The transparent border is the same neutraliser the header and body cells
+// carry: foundation/_reset.scss gives every th and td a Neutral/40 bottom rule
+// for Contentful rich-text tables, which is right there and wrong here — neither
+// Figma table draws a rule anywhere. Transparent rather than `border: 0` so this
+// cell keeps the 1px box its row's other cells have.
+.sd-text-comparison__corner {
+    border: 1px solid transparent;
+    padding: 0;
+}
+
+// Column padding in Figma is padding on the column frame; here it is the header
+// cell's top and the last row's bottom, with each cell's own block padding
+// making the row gap. Desktop: 32 top, 24 + 8 = 32 down to the first cell,
+// 8 + 8 = 16 between cells.
+.sd-text-comparison__col-header {
+    border: 1px solid transparent;
+    color: var(--sd-neutral-70);
+    padding: layout.space(20) layout.space(12) layout.space(16);
+    text-align: left;
+    vertical-align: bottom;
+
+    @media #{type.$desktop-query} {
+        padding: layout.space(32) layout.space(32) layout.space(24);
+    }
+}
+
+.sd-text-comparison__col-header--highlight {
+    background-color: var(--sd-tc-column-fill);
+    border-color: var(--sd-tc-column-border);
+    border-bottom-color: transparent;
+    border-radius: var(--sd-radius-card-small) var(--sd-radius-card-small) 0 0;
+    color: var(--sd-section-accent);
+}
+
+// Row labels are Neutral/100 in both presentations and at both widths, and the
+// card behind them is always white, so this names the ramp step directly instead
+// of reading the band's accent.
+// The transparent border neutralises the reset's rich-text table rule, exactly
+// as __corner, __col-header and __cell do — see __corner. Left alone, every row
+// label carried an undesigned 1px Neutral/40 divider, loudest at 390 where the
+// labels stack.
+.sd-text-comparison__row-label {
+    @include type.title("xsmall");
+
+    border: 1px solid transparent;
+    color: var(--sd-neutral-100);
+    padding-block: layout.space(8);
+    padding-inline: 0;
+    text-align: left;
+    vertical-align: middle;
+    width: 120px;
+
+    @media #{type.$desktop-query} {
+        padding-inline-end: layout.space(40);
+        width: 185px;
+    }
+}
+
+.sd-text-comparison__cell {
+    border: 1px solid transparent;
+    padding: layout.space(8) layout.space(12);
+    vertical-align: middle;
+
+    @media #{type.$desktop-query} {
+        padding: layout.space(8) layout.space(32);
+    }
+}
+
+.sd-text-comparison__cell--highlight {
+    background-color: var(--sd-tc-column-fill);
+    border-inline-color: var(--sd-tc-column-border);
+}
+
+// The whole point of the presentation: Figma dresses the highlighted column's
+// marker as a Primary/60 circle with a white glyph (Functional | Check fill
+// #543cdd, Vector 73 stroke #ffffff) in both Table presentations and at both
+// widths. Each presentation sets Dressing C's grey on the root for its other
+// columns, so without this the winning "yes" rendered identically to the greys
+// beside it and the comparison read as a tie. Declared on the highlighted cells
+// themselves, so it wins by proximity — a custom property resolves against the
+// nearest ancestor that declares it — rather than by out-specifying the
+// presentation modifier.
+.sd-text-comparison__col-header--highlight,
+.sd-text-comparison__cell--highlight {
+    --sd-tc-tick-fill: var(--sd-primary-60);
+    --sd-tc-tick-ink: var(--sd-neutral-10);
+}
+
+// The bottom of the tinted column: the drawn bottom padding, minus the cell's
+// own, plus the corners and the one border edge the rows above leave open.
+.sd-text-comparison__row:last-child .sd-text-comparison__cell {
+    padding-bottom: layout.space(12);
+
+    @media #{type.$desktop-query} {
+        padding-bottom: layout.space(24);
+    }
+}
+
+.sd-text-comparison__row:last-child .sd-text-comparison__cell--highlight {
+    border-bottom-color: var(--sd-tc-column-border);
+    border-radius: 0 0 var(--sd-radius-card-small) var(--sd-radius-card-small);
+}
+
+// -- Descriptive Table
+//
+// A left label column plus two value columns, the first tinted. Every cell is an
+// icon beside a short value, so the marker keeps its inline box and the 12px gap
+// is a margin: a `display: flex` <td> would drop out of the table layout and
+// take the row alignment with it. The consequence is that a value long enough to
+// wrap flows under the marker rather than indenting beside it — Figma draws these
+// cells as one short line, and a hanging indent would need a wrapper element the
+// table does not want.
+
+.sd-text-comparison--descriptive-table {
+    --sd-tc-column-fill: var(--sd-secondary-20);
+    --sd-tc-column-border: var(--sd-neutral-10);
+    // Dressing C: the grey tick every column but the highlighted one gets.
+    --sd-tc-tick-fill: var(--sd-neutral-50);
+
+    @media #{type.$desktop-query} {
+        --sd-tc-marker: 24px;
+    }
+}
+
+.sd-text-comparison--descriptive-table .sd-text-comparison__table {
+    min-width: $descriptive-min-width;
+}
+
+.sd-text-comparison--descriptive-table .sd-text-comparison__col-header {
+    @include type.title("small");
+}
+
+.sd-text-comparison--descriptive-table .sd-text-comparison__cell-value {
+    @include type.list-text("large");
+
+    color: var(--sd-neutral-100);
+    vertical-align: middle;
+}
+
+.sd-text-comparison--descriptive-table .sd-text-comparison__marker {
+    margin-inline-end: layout.space(12);
+}
+
+// -- Simple Table
+//
+// An icon-only matrix: a label column plus up to four product columns, the first
+// headed by a logo. The cross loses its circle here and is drawn bare.
+
+.sd-text-comparison--simple-table {
+    --sd-tc-column-fill: var(--sd-secondary-20);
+    --sd-tc-column-border: var(--sd-secondary-40);
+    // Dressing C at the darker step Simple Table uses.
+    --sd-tc-tick-fill: var(--sd-neutral-60);
+
+    @media #{type.$desktop-query} {
+        --sd-tc-marker: 24px;
+    }
+}
+
+// Narrower gutters than the Descriptive table, and 20px between the labels and
+// the first column rather than 60 — so the gutter is 12 and the label carries the
+// remaining 8.
+.sd-text-comparison--simple-table .sd-text-comparison__scroller {
+    padding-inline: layout.space(8);
+
+    @media #{type.$desktop-query} {
+        padding-inline: layout.space(20);
+    }
+}
+
+.sd-text-comparison--simple-table .sd-text-comparison__table {
+    border-spacing: layout.space(12) 0;
+    min-width: $simple-min-width;
+
+    @media #{type.$desktop-query} {
+        border-spacing: layout.space(20) 0;
+    }
+}
+
+.sd-text-comparison--simple-table .sd-text-comparison__row-label {
+    padding-inline-end: layout.space(8);
+
+    @media #{type.$desktop-query} {
+        padding-inline-end: layout.space(40);
+        width: 320px;
+    }
+}
+
+.sd-text-comparison--simple-table .sd-text-comparison__col-header {
+    @include type.paragraph("medium");
+
+    color: var(--sd-neutral-100);
+    padding: layout.space(20) layout.space(12) layout.space(8);
+    text-align: center;
+
+    @media #{type.$desktop-query} {
+        padding: layout.space(20) layout.space(12) layout.space(16);
+    }
+}
+
+// Icon-only cells: the drawn 12px column padding at both widths, and the row gap
+// as the cells' own block padding — 8px on mobile, 32 at desktop.
+.sd-text-comparison--simple-table .sd-text-comparison__cell {
+    padding: layout.space(4) layout.space(12);
+    text-align: center;
+
+    @media #{type.$desktop-query} {
+        padding: layout.space(16) layout.space(12);
+    }
+}
+
+// The drawn column frame's paddingBottom is 20 at desktop, matching the 20 its
+// header cell carries on top. 4px sat the last tick against the rounded bottom
+// edge of the tinted column, which read as lop-sided.
+.sd-text-comparison--simple-table .sd-text-comparison__row:last-child .sd-text-comparison__cell {
+    padding-bottom: layout.space(16);
+
+    @media #{type.$desktop-query} {
+        padding-bottom: layout.space(20);
+    }
+}
+
+.sd-text-comparison--simple-table .sd-text-comparison__marker--no {
+    background-color: transparent;
+    color: var(--sd-neutral-60);
+}
+
+.sd-text-comparison--simple-table .sd-text-comparison__glyph--cross {
+    width: $bare-cross-size;
+}
+
+.sd-text-comparison__image--logo {
+    height: 44px;
+    margin-inline: auto;
+
+    @media #{type.$desktop-query} {
+        height: 48px;
+    }
+}

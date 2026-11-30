@@ -1,0 +1,182 @@
+// =============================================================================
+// Footer
+// =============================================================================
+//
+// Figma: Global / Footer (2316:2134). Brand-coloured, two blocks: an upper row
+// of brand plus link columns, and a lower legal row under a rule.
+//
+// =============================================================================
+
+@use "../theme/tokens" as *;
+@use "../foundation/type" as type;
+@use "../foundation/layout" as layout;
+
+$gutter-desktop: 40px;
+$gutter-mobile: 24px;
+
+.sd-footer {
+    background-color: var(--sd-primary-80);
+    color: var(--sd-neutral-10);
+}
+
+.sd-footer__inner {
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(40);
+    padding: layout.space(40) $gutter-mobile;
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(60);
+        padding: layout.space(60) $gutter-desktop layout.space(40);
+    }
+}
+
+// -- Upper
+//
+// Figma spaces the brand block and the link columns 200px apart at 1440. That is
+// a measurement of a specific frame, not a rule — space-between with a floor
+// holds the same relationship at every width.
+.sd-footer__upper {
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(40);
+
+    @media #{type.$desktop-query} {
+        flex-direction: row;
+        gap: layout.space(80);
+        justify-content: space-between;
+    }
+}
+
+.sd-footer__brand {
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(32);
+    max-width: 420px;
+}
+
+// Figma specifies a light two-tone logo for the footer (a #bdc2f6 moon) that
+// does not exist as an asset. Until it does, the dark wordmark is knocked out to
+// white — otherwise it is near-invisible on the brand surface. Replace the filter
+// with the real asset, do not tune it.
+.sd-footer__logo img {
+    filter: brightness(0) invert(1);
+    height: 36px;
+    width: auto;
+}
+
+.sd-footer__tagline {
+    @include type.paragraph("medium");
+}
+
+// -- Link columns
+.sd-footer__columns {
+    display: grid;
+    gap: layout.space(40);
+    grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+
+    @media #{type.$desktop-query} {
+        display: flex;
+        gap: layout.space(80);
+    }
+}
+
+.sd-footer__column {
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(16);
+}
+
+// Figma types these in capitals. text-transform rather than expecting an editor
+// to shout in the field — they type "Shop" and get "SHOP".
+.sd-footer__column-title {
+    color: var(--sd-secondary-40);
+    text-transform: uppercase;
+    @include type.paragraph("medium", $sd-font-weight-bold);
+}
+
+.sd-footer__column-list {
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(12);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.sd-footer__link,
+.sd-footer__social-link {
+    color: var(--sd-neutral-10);
+    text-decoration: none;
+    @include type.paragraph("small");
+}
+
+.sd-footer__link:hover,
+.sd-footer__social-link:hover,
+.sd-footer__legal-link:hover {
+    color: var(--sd-neutral-10);
+    text-decoration: underline;
+}
+
+// -- Newsletter
+.sd-footer__newsletter {
+    align-items: flex-end;
+    display: flex;
+    flex-wrap: wrap;
+    gap: layout.space(12);
+}
+
+.sd-footer__newsletter .sd-field {
+    flex: 1 1 220px;
+}
+
+// The label sits on the brand surface, not on white like every other field.
+.sd-footer__newsletter .sd-field__label {
+    color: var(--sd-neutral-10);
+}
+
+.sd-footer__social {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: layout.space(20);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+// -- Legal
+.sd-footer__legal {
+    align-items: center;
+    border-top: 1px solid var(--sd-divider);
+    display: flex;
+    flex-wrap: wrap;
+    gap: layout.space(24);
+    justify-content: space-between;
+    padding-top: layout.space(32);
+}
+
+.sd-footer--simple .sd-footer__legal {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.sd-footer__copyright {
+    color: var(--sd-neutral-10);
+    @include type.paragraph("small");
+}
+
+.sd-footer__legal-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: layout.space(24);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.sd-footer__legal-link {
+    color: var(--sd-divider);
+    text-decoration: none;
+    @include type.paragraph("small");
+}

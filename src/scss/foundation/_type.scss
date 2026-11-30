@@ -1,0 +1,165 @@
+// =============================================================================
+// Type
+// =============================================================================
+//
+// The only place in the codebase that reads the type scales in theme/_tokens.scss
+// or knows about the 1080px breakpoint. Everything else asks for a step by name.
+//
+// Figma publishes each step twice — a desktop pair and a mobile pair — so every
+// mixin here emits both: the mobile pair as the base declaration and the desktop
+// pair above the breakpoint. Callers get responsive type without writing a media
+// query, which is the whole reason these are mixins and not utility classes.
+//
+// The four scales:
+//   title      Lato or PT Serif 700, xxl -> xsmall. Headings.
+//   subtitle   The title scale at weight 400. Standfirsts, deck copy.
+//   paragraph  Lato, large -> xsmall. Body copy. Button labels at weight 700.
+//   list-text  Lato, large -> xsmall. Tighter leading: lists, form labels,
+//              inputs, placeholders, error copy.
+//
+// Plus tag() and badge(), which are single fixed sizes rather than scales.
+//
+// =============================================================================
+
+@use "sass:list";
+@use "sass:map";
+@use "../theme/tokens" as *;
+
+$desktop-query: "(min-width: #{$sd-type-breakpoint + 1})";
+
+// Looks up one step, failing loudly rather than emitting nothing.
+@function entry($scale, $step, $scale-name) {
+    $value: map.get($scale, $step);
+
+    @if $value == null {
+        @error "Unknown #{$scale-name} step '#{$step}'. Available: #{map.keys($scale)}.";
+    }
+
+    @return $value;
+}
+
+// Emits font-size and line-height for one step of a 4-tuple scale.
+//
+// $viewport is `responsive` for anything Figma publishes per device — the mobile
+// pair as the base and the desktop pair above the breakpoint. Pass `desktop` or
+// `mobile` for a fixed size instead.
+//
+// Not everything is responsive. A Figma component is only responsive if its
+// variant set has a Device axis: Fields does (Device=Desktop / Device=Mobile),
+// Buttons does not, so button labels hold one size at every width. Check the
+// variant names before assuming.
+//
+// $mobile-step names a *different step* for mobile. Some sections do not scale
+// one step across viewports, they swap steps: Text / Header+Subhead pairs
+// desktop xxl with mobile large. That cannot be expressed by one step's own
+// pair, and it matters most for xxl and xl, which have no mobile pair at all and
+// would otherwise render at full desktop size on a phone.
+@mixin scale-step($scale, $step, $scale-name, $viewport: responsive, $mobile-step: null) {
+    @if $mobile-step != null and $viewport != responsive {
+        @error "$mobile-step only applies to the responsive viewport, got '#{$viewport}'.";
+    }
+
+    $desktop: entry($scale, $step, $scale-name);
+    $mobile: $desktop;
+
+    @if $mobile-step != null {
+        $mobile: entry($scale, $mobile-step, $scale-name);
+    }
+
+    @if $viewport == desktop {
+        font-size: list.nth($desktop, 1);
+        line-height: list.nth($desktop, 2);
+    } @else if $viewport == mobile {
+        font-size: list.nth($desktop, 3);
+        line-height: list.nth($desktop, 4);
+    } @else if $viewport == responsive {
+        font-size: list.nth($mobile, 3);
+        line-height: list.nth($mobile, 4);
+
+        @media #{$desktop-query} {
+            font-size: list.nth($desktop, 1);
+            line-height: list.nth($desktop, 2);
+        }
+    } @else {
+        @error "Unknown viewport '#{$viewport}'. Use `responsive`, `desktop` or `mobile`.";
+    }
+}
+
+// `sans` (Lato) or `serif` (PT Serif). Figma publishes the title scale in both
+// at identical sizes, so the family is the caller's choice, not a property of
+// the step.
+@function family($name) {
+    @if $name == sans {
+        @return $sd-font-family-sans;
+    } @else if $name == serif {
+        @return $sd-font-family-serif;
+    }
+
+    @error "Unknown font family '#{$name}'. Use `sans` or `serif`.";
+}
+
+// -- Title: xxl, xl, large, medium, small, xsmall
+@mixin title($step, $family: sans, $viewport: responsive, $mobile-step: null) {
+    font-family: family($family);
+    font-weight: $sd-font-weight-bold;
+    @include scale-step($sd-title-scale, $step, "title", $viewport, $mobile-step);
+}
+
+// -- Subtitle: the title scale at regular weight
+@mixin subtitle($step, $family: sans, $viewport: responsive, $mobile-step: null) {
+    font-family: family($family);
+    font-weight: $sd-font-weight-regular;
+    @include scale-step($sd-title-scale, $step, "title", $viewport, $mobile-step);
+}
+
+// -- Paragraph: large, medium, small, xsmall
+@mixin paragraph($step, $weight: $sd-font-weight-regular, $viewport: responsive, $mobile-step: null) {
+    font-family: $sd-font-family-sans;
+    font-weight: $weight;
+    @include scale-step($sd-paragraph-scale, $step, "paragraph", $viewport, $mobile-step);
+}
+
+// -- List / interface text: large, medium, small, xsmall
+@mixin list-text($step, $weight: $sd-font-weight-regular, $viewport: responsive, $mobile-step: null) {
+    font-family: $sd-font-family-sans;
+    font-weight: $weight;
+    @include scale-step($sd-list-scale, $step, "list", $viewport, $mobile-step);
+}
+
+// -- Gradient text
+//
+// Fills text with one of the six published gradients, as Figma does for the
+// second heading run in Text / Header+Subhead.
+//
+// The fallback is not decoration. `background-clip: text` needs
+// `color: transparent` to show the gradient through, so where the property is
+// unsupported that combination renders invisible text. Setting a solid colour
+// first and only going transparent inside @supports means the worst case is a
+// flat heading rather than a missing one.
+@mixin gradient-text($n, $fallback: var(--sd-primary-80)) {
+    color: $fallback;
+
+    @supports (background-clip: text) or (-webkit-background-clip: text) {
+        background-image: var(--sd-gradient-#{$n});
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+    }
+}
+
+// -- Tag and badge: one fixed size each, uppercase, same on both viewports
+@mixin tag {
+    font-family: $sd-font-family-sans;
+    font-weight: $sd-font-weight-bold;
+    font-size: list.nth($sd-tag-type, 1);
+    line-height: list.nth($sd-tag-type, 2);
+    text-transform: uppercase;
+}
+
+@mixin badge {
+    font-family: $sd-font-family-sans;
+    font-weight: $sd-font-weight-bold;
+    font-size: list.nth($sd-badge-type, 1);
+    line-height: list.nth($sd-badge-type, 2);
+    text-transform: uppercase;
+}

@@ -1,457 +1,56 @@
-// site.scss
+// =============================================================================
+// site.scss — Sleep Doctor front end entry point
+// =============================================================================
 //
-// Sleep Doctor UIkit theme — see docs/uikit-theme.md.
-// Import order follows https://getuikit.com/docs/sass#create-a-uikit-theme and
-// must not be rearranged: UIkit declares its variables with `!default`, so
-// overrides only take effect ahead of step 2, and hook overrides only take
-// effect between steps 2 and 4.
+// UIkit was removed in Phase 0 of the Rebrand 2026 rebuild (see AGENTS.md,
+// "Rebuild status"). The Figma-derived tokens in theme/_tokens.scss are the
+// single source of truth for brand values and survived that removal untouched.
+//
+// UIkit's own docs required `@import` so its `!default` variables could be
+// overridden ahead of them. With UIkit gone that constraint is gone too, so
+// this tree uses `@use` throughout and emits no Sass deprecation warnings.
 //
 // Fonts (Lato, PT Serif) are loaded from Google Fonts in renderHead() in
 // netlify/edge-functions/index.js.
+//
+// Import order matters only for the custom properties: global/css-vars must
+// emit :root before anything reads a --sd-* value at runtime. Everything else
+// here is a flat set of @use'd modules with no ordering dependency, because
+// foundation/type is the only thing that reads the scales and nothing overrides
+// anything else.
+//
+// Phase 3 adds one partial per Figma section under sections/.
+//
+// =============================================================================
 
+// 1. Tokens as CSS custom properties
+@use "global/css-vars";
 
-// 1. Your custom variables and variable overwrites.
-@import "theme/tokens";
-@import "theme/variables";
+// 2. Foundation — reset, type, layout
+@use "foundation/reset";
+@use "foundation/layout";
 
+// 3. Components — base, then chrome
+@use "components/buttons";
+@use "components/fields";
+@use "components/badges";
+@use "components/section";
+@use "components/header";
+@use "components/footer";
 
-// 2. Import default variables and available mixins.
-@import "../../node_modules/uikit/src/scss/variables-theme.scss";
-@import "../../node_modules/uikit/src/scss/mixins-theme.scss";
+// 4. Sections — one partial per Figma section (Phase 3 adds the rest)
+@use "sections/media-content-media";
+@use "sections/media-multicolumn";
+@use "sections/media-tiles";
+@use "sections/media-video";
+@use "sections/navigation-page-nav";
+@use "sections/promotion-cta-banner";
+@use "sections/text-comparison";
+@use "sections/text-content";
+@use "sections/text-disclosure";
+@use "sections/text-header-subhead";
+@use "sections/text-list";
+@use "sections/trust-team";
 
-
-// 3. Your custom mixin overwrites.
-@import "theme/button-mixins";
-@import "theme/form-mixins";
-@import "theme/label-mixins";
-@import "theme/navbar-mixins";
-
-
-// 4. Import UIkit
-@import "../../node_modules/uikit/src/scss/uikit.scss";
-
-
-// 5. Brand additions layered on top of UIkit.
-@import "global/css-vars";
-@import "global/global.scss";
-@import "components/typography";
-@import "components/buttons";
-@import "components/navbar";
-@import "components/tags";
-@import "components/forms";
-
-
-// 8. Custom slider styles
-.uk-slider {
-    // Ensure smooth transitions
-    .uk-slider-items {
-        transition: transform 0.5s ease;
-    }
-    
-    // Slide content styling
-    .uk-slider-items > div {
-        // Ensure proper spacing for rich text content
-        > div {
-            > *:last-child {
-                margin-bottom: 0;
-            }
-        }
-        
-        // Card styling improvements
-        &.uk-card {
-            height: 100%;
-            
-            .uk-card-body {
-                display: flex;
-                flex-direction: column;
-                height: 100%;
-                
-                .uk-card-title {
-                    margin-bottom: $global-small-margin;
-                }
-                
-                // Push buttons to bottom
-                .uk-button {
-                    margin-top: auto;
-                }
-            }
-        }
-    }
-    
-    // Cover container improvements
-    .uk-cover-container {
-        min-height: 300px;
-        
-        // Ensure overlay content is readable
-        .uk-overlay {
-            backdrop-filter: blur(2px);
-            background: rgba(0, 0, 0, 0.7);
-            
-            &.uk-overlay-primary {
-                background: rgba($global-primary-background, 0.8);
-            }
-            
-            // Content spacing in overlays
-            > *:last-child {
-                margin-bottom: 0;
-            }
-        }
-    }
-    
-    // Navigation styling
-    .uk-slidenav {
-        &:focus {
-            outline: 2px solid rgba($global-primary-background, 0.5);
-            outline-offset: 2px;
-        }
-        
-        // Better visibility for outside navigation
-        &.uk-position-center-left-out,
-        &.uk-position-center-right-out {
-            background: rgba($global-background, 0.9);
-            color: $global-emphasis-color;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            
-            &:hover {
-                background: $global-background;
-                transform: scale(1.1);
-            }
-        }
-    }
-    
-    // Dot navigation improvements
-    .uk-dotnav {
-        > * > * {
-            transition: all 0.2s ease;
-            
-            &:focus {
-                outline: 2px solid rgba($global-primary-background, 0.5);
-                outline-offset: 2px;
-            }
-        }
-    }
-    
-    // Grid layout improvements for side-by-side content
-    .uk-grid {
-        align-items: stretch;
-        
-        > div {
-            display: flex;
-            flex-direction: column;
-        }
-    }
-    
-    // Image styling
-    img {
-        max-width: 100%;
-        height: auto;
-        
-        &.uk-card-media-top {
-            object-fit: cover;
-            height: 200px;
-        }
-        
-        &[uk-cover] {
-            object-fit: cover;
-        }
-    }
-}
-
-// 9. Custom slideshow styles
-.uk-slideshow {
-    // Ensure proper z-index for overlays
-    position: relative;
-    
-    // Ensure slideshow items have a minimum height
-    .uk-slideshow-items {
-        min-height: 400px;
-        
-        > li {
-            min-height: 400px;
-            position: relative;
-            
-            // Ensure proper aspect ratio maintenance
-            &::before {
-                content: '';
-                display: block;
-                width: 100%;
-            }
-            
-            // Content overlay improvements
-            .uk-position-cover,
-            [class*="uk-position-"] {
-                z-index: 2;
-                
-                // Ensure content is readable
-                h1, h2, h3, h4, h5, h6 {
-                    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
-                    line-height: 1.2;
-                }
-                
-                // Spacing improvements
-                > *:last-child {
-                    margin-bottom: 0;
-                }
-            }
-            
-            // Overlay styling
-            .uk-overlay {
-            backdrop-filter: blur(2px);
-            
-            &.uk-overlay-default {
-                background: rgba($global-background, 0.9);
-                color: $global-emphasis-color;
-            }
-            
-            &.uk-overlay-primary {
-                background: rgba($global-primary-background, 0.9);
-                color: $global-inverse-color;
-            }
-        }
-        
-        // Ken Burns effect container
-        .uk-animation-kenburns {
-            transform-origin: center;
-            
-            img {
-                transform: scale(1.1);
-            }
-        }
-        
-        // Video background styling
-        video, iframe {
-            object-fit: cover;
-            width: 100%;
-            height: 100%;
-        }
-        
-        // Image background styling
-        img[uk-cover] {
-            object-fit: cover;
-            object-position: center;
-        }
-        }
-    }
-    
-    // Navigation styling
-    .uk-slidenav {
-        transition: all 0.3s ease;
-        
-        &:focus {
-            outline: 2px solid rgba($global-primary-background, 0.5);
-            outline-offset: 2px;
-        }
-        
-        // Outside navigation styling
-        &.uk-position-center-left-out,
-        &.uk-position-center-right-out {
-            background: rgba($global-background, 0.9);
-            color: $global-emphasis-color;
-            border-radius: 50%;
-            width: 50px;
-            height: 50px;
-            
-            &:hover {
-                background: $global-background;
-                transform: scale(1.1);
-            }
-        }
-        
-        // Bottom navigation positioning
-        &.uk-position-bottom-left,
-        &.uk-position-bottom-right {
-            background: rgba(0, 0, 0, 0.7);
-            color: $global-inverse-color;
-            border-radius: 50%;
-            width: 40px;
-            height: 40px;
-        }
-    }
-    
-    // Dot navigation improvements
-    .uk-dotnav {
-        > * > * {
-            transition: all 0.2s ease;
-            background: rgba($global-background, 0.5);
-            border: 2px solid transparent;
-            
-            &:hover {
-                background: rgba($global-background, 0.8);
-                transform: scale(1.1);
-            }
-            
-            &:focus {
-                outline: 2px solid rgba($global-primary-background, 0.5);
-                outline-offset: 2px;
-            }
-        }
-        
-        > .uk-active > * {
-            background: $global-background;
-            border-color: rgba($global-primary-background, 0.5);
-        }
-        
-        // Position adjustments
-        &.uk-position-bottom-center {
-            bottom: 20px;
-        }
-    }
-    
-    // Content size variations
-    .uk-position-small {
-        padding: $global-margin;
-    }
-    
-    .uk-position-medium {
-        padding: $global-medium-margin;
-    }
-    
-    .uk-position-large {
-        padding: $global-large-margin;
-    }
-    
-    .uk-position-xlarge {
-        padding: $global-xlarge-margin;
-    }
-    
-    // Light/dark theme adjustments
-    &.uk-light {
-        .uk-dotnav > * > * {
-            background: rgba($global-background, 0.7);
-        }
-        
-        .uk-slidenav {
-            color: $global-inverse-color;
-            
-            &:hover {
-                color: rgba($global-background, 0.8);
-            }
-        }
-    }
-    
-    &.uk-dark {
-        .uk-dotnav > * > * {
-            background: rgba(0, 0, 0, 0.7);
-        }
-        
-        .uk-slidenav {
-            color: $global-emphasis-color;
-            
-            &:hover {
-                color: rgba(0, 0, 0, 0.8);
-            }
-        }
-    }
-    
-    // Focus states for keyboard navigation
-    .uk-slidenav:focus-visible,
-    .uk-dotnav > * > *:focus-visible {
-        outline: 3px solid rgba($global-primary-background, 0.7);
-        outline-offset: 3px;
-    }
-}
-
-// Responsive adjustments
-@media (max-width: 768px) {
-    .uk-slider {
-        .uk-cover-container {
-            min-height: 200px;
-        }
-        
-        .uk-slidenav {
-            &.uk-position-center-left-out,
-            &.uk-position-center-right-out {
-                width: 32px;
-                height: 32px;
-                font-size: 12px;
-            }
-        }
-        
-        .uk-overlay {
-            padding: $global-small-margin;
-            
-            .uk-card-title {
-                font-size: 1rem;
-            }
-        }
-    }
-    
-    .uk-slideshow {
-        .uk-slidenav {
-            &.uk-position-center-left-out,
-            &.uk-position-center-right-out {
-                width: 40px;
-                height: 40px;
-                font-size: 14px;
-            }
-            
-            &.uk-position-bottom-left,
-            &.uk-position-bottom-right {
-                width: 32px;
-                height: 32px;
-                font-size: 12px;
-            }
-        }
-        
-        .uk-position-small {
-            padding: $global-small-margin;
-        }
-        
-        // Adjust text sizes for mobile
-        [class*="uk-position-"] {
-            h1 { font-size: 1.5rem; }
-            h2 { font-size: 1.25rem; }
-            h3, h4, h5, h6 { font-size: 1rem; }
-        }
-    }
-}
-
-// Accessibility improvements
-@media (prefers-reduced-motion: reduce) {
-    .uk-slider {
-        .uk-slider-items {
-            transition: none;
-        }
-        
-        .uk-slidenav {
-            &:hover {
-                transform: none;
-            }
-        }
-        
-        // Focus states for keyboard navigation
-        .uk-slidenav:focus-visible,
-        .uk-dotnav > * > *:focus-visible {
-            outline: 3px solid rgba($global-primary-background, 0.7);
-            outline-offset: 3px;
-        }
-    }
-    
-    .uk-slideshow {
-        .uk-animation-kenburns {
-            animation: none;
-            
-            img {
-                transform: none;
-            }
-        }
-        
-        .uk-slidenav {
-            transition: none;
-            
-            &:hover {
-                transform: none;
-            }
-        }
-        
-        .uk-dotnav > * > * {
-            transition: none;
-            
-            &:hover {
-                transform: none;
-            }
-        }
-    }
-}
+// 5. Utilities
+@use "global/global";
