@@ -5,7 +5,7 @@
 //   node scripts/figma.js find <text>            # section/component ids by name
 //   node scripts/figma.js node <id> [--depth N]  # raw Figma node JSON
 //   node scripts/figma.js spec <id>              # distilled, token-resolved spec
-//   node scripts/figma.js image <id> [--scale N] # rendered PNG url
+//   node scripts/figma.js image <id> [--scale N] [--format png|svg] # rendered image url
 //   node scripts/figma.js styles                 # published styles
 //
 // Flags: --fresh (bypass cache), --text (human-readable spec), --json (default)
@@ -342,9 +342,12 @@ async function main () {
 
     case 'image': {
       const id = normalizeId(positional[0])
-      if (!id) return console.error('usage: figma.js image <id> [--scale N]')
+      if (!id) return console.error('usage: figma.js image <id> [--scale N] [--format png|svg]')
       const scale = flag('scale', 2)
-      const data = await figma(`/images/${FILE_KEY}?ids=${id}&format=png&scale=${scale}`)
+      // svg is for exporting icon and logo assets; the url serves the raw SVG.
+      const format = flag('format', 'png') === 'svg' ? 'svg' : 'png'
+      const svgOpts = format === 'svg' ? '&svg_outline_text=true&svg_include_id=false' : ''
+      const data = await figma(`/images/${FILE_KEY}?ids=${id}&format=${format}&scale=${scale}${svgOpts}`)
       console.log(data.images[id] || JSON.stringify(data))
       break
     }

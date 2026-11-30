@@ -2,8 +2,21 @@
 // Header
 // =============================================================================
 //
-// Figma: Global / Header (2186:2905). Two rows — a brand-coloured top bar and
-// the white main nav — with a 1px rule beneath.
+// Figma: Global / Header (2186:2905). Variants, frame heights measured off the
+// file and held exactly here:
+//
+//   Navigation desktop (2316:2046)  50 top bar + 80 nav row (79 + 1px rule) = 130
+//   Navigation mobile  (2316:2085)  30 support + 36 promo + 64 nav row       = 130
+//   Simple desktop     (2254:4182)  62 (16 + 30 logo + 15 + 1px rule)
+//   Simple mobile      (2254:4175)  58 (16 + 26 logo + 15 + 1px rule)
+//
+// Bands are sized with min-height rather than padding: Figma's top bar is 50px
+// because of the 32px search pill inside it, which is not built, so padding
+// around the text alone would collapse it. min-height plus centring holds every
+// band at its Figma height and still lets an over-long editor string grow it
+// instead of clipping. Every height is a sum of spacing steps — the system has
+// no 36, 50 or 64 — and the reset's border-box sizing means a band's 1px rule
+// sits inside its height, as a Figma stroke does.
 //
 // The desktop/mobile switch reuses the type breakpoint. One breakpoint in the
 // system means the nav never collapses on a different line to the type.
@@ -14,10 +27,21 @@
 @use "../foundation/type" as type;
 @use "../foundation/layout" as layout;
 
-// Figma gutters the header at 40px, wider than the 960px content container —
-// the header spans the viewport, it is not page content.
-$gutter-desktop: 40px;
-$gutter-mobile: 24px;
+// Figma band heights, composed from the spacing scale.
+$top-bar-height: layout.space(20) + layout.space(30);          // 50, desktop
+$support-band-height: layout.space(30);                        // 30, mobile
+$promo-band-height: layout.space(16) + layout.space(20);       // 36, mobile
+$nav-row-height: layout.space(80);                             // 80, desktop
+$nav-row-height-mobile: layout.space(60) + layout.space(4);    // 64, mobile
+
+// Logo heights per variant and viewport, read off the SD Logo instances. These
+// are asset geometry, not design tokens — the system publishes no icon or logo
+// size scale — so they are local; width follows the SVG's aspect ratio.
+$logo-height: 36px;               // Navigation desktop, 151x36
+$logo-height-mobile: 25px;        // Navigation mobile, 106x25
+$logo-width: 151px;               // reserves the centre column of the desktop nav
+$logo-height-simple: 30px;        // Simple desktop, 124x30
+$logo-height-simple-mobile: 26px; // Simple mobile, 108x26
 
 .sd-header {
     position: relative;
@@ -25,58 +49,151 @@ $gutter-mobile: 24px;
 }
 
 // -- Top bar
+//
+// One element, two layouts. Mobile stacks the support and promo lines as two
+// full-width bands with their own backgrounds; desktop draws one Primary/80 bar
+// with support on the left and promo centred on the bar.
 .sd-header__top-bar {
-    background-color: var(--sd-primary-80);
-    padding-block: 9px;
-}
-
-.sd-header__top-bar-inner {
-    align-items: center;
     display: flex;
-    flex-wrap: wrap;
-    gap: layout.space(20);
-    justify-content: space-between;
-    padding-inline: $gutter-mobile;
+    flex-direction: column;
 
     @media #{type.$desktop-query} {
-        padding-inline: $gutter-desktop;
+        align-items: center;
+        background-color: var(--sd-primary-80);
+        column-gap: layout.space(20);
+        display: grid;
+        // Equal outer tracks centre the promo on the bar exactly, as Figma's
+        // absolute placement does, while a long support line pushes it aside
+        // instead of overlapping it. The empty third track stands in for the
+        // search / Log In / cart group, which is not built.
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        min-height: $top-bar-height;
+        padding-inline: layout.space(40);
     }
 }
 
 .sd-header__support {
-    color: var(--sd-neutral-20);
+    align-items: center;
+    background-color: var(--sd-primary-10);
+    color: var(--sd-primary-80);
+    display: flex;
+    justify-content: center;
+    min-height: $support-band-height;
+    padding-inline: layout.space(20);
+    text-align: center;
     text-decoration: none;
     @include type.list-text("small");
+
+    @media #{type.$desktop-query} {
+        background-color: transparent;
+        color: var(--sd-neutral-20);
+        grid-column: 1;
+        // Hug the text so the click area and focus ring don't run across the
+        // whole grid track.
+        justify-self: start;
+        justify-content: flex-start;
+        min-height: 0;
+        padding-inline: 0;
+        text-align: left;
+    }
 }
 
 .sd-header__promo {
+    align-items: center;
+    background-color: var(--sd-primary-80);
     color: var(--sd-secondary-30);
+    display: flex;
+    justify-content: center;
+    min-height: $promo-band-height;
+    // UNRESOLVED: Figma pads the mobile promo band 9/0/9/20 — 20px on the left
+    // only — yet the text sits visually centred. Read as an artefact of the
+    // frame, so the band is centred with symmetric 20px inline padding.
+    padding-inline: layout.space(20);
+    text-align: center;
     @include type.list-text("medium", $sd-font-weight-bold);
+
+    @media #{type.$desktop-query} {
+        background-color: transparent;
+        grid-column: 2;
+        min-height: 0;
+        padding-inline: 0;
+    }
+}
+
+// The global focus ring is Primary/60, 1.78:1 on the Primary/80 desktop bar.
+// White on Primary/80 clears 3:1 comfortably. The mobile support band is
+// Primary/10, where the global ring is fine.
+.sd-header__support:focus-visible {
+    @media #{type.$desktop-query} {
+        outline-color: var(--sd-neutral-10);
+    }
 }
 
 // -- Main row
 .sd-header__main {
+    align-items: center;
     background-color: var(--sd-neutral-10);
-    border-bottom: 1px solid var(--sd-divider);
+    display: flex;
+    position: relative;
 }
 
-.sd-header__main-inner {
-    align-items: center;
-    display: flex;
-    gap: layout.space(24);
-    justify-content: space-between;
-    padding-block: layout.space(16);
-    padding-inline: $gutter-mobile;
+.sd-header--navigation .sd-header__main {
+    border-bottom: 1px solid var(--sd-neutral-30);
+    min-height: $nav-row-height-mobile;
+    padding-inline: layout.space(20);
 
     @media #{type.$desktop-query} {
-        padding-block: 30px;
-        padding-inline: $gutter-desktop;
+        // UNRESOLVED: Figma's desktop divider is #e9ecf2 from a remote
+        // "Neutral/20" style (4:1191) that is not the published Neutral/20
+        // (#f7f7f8). --sd-divider holds the measured value pending a designer.
+        border-bottom-color: var(--sd-divider);
+        min-height: $nav-row-height;
+        padding-inline: layout.space(40);
     }
 }
 
+.sd-header--simple .sd-header__main {
+    border-bottom: 1px solid var(--sd-neutral-20);
+    justify-content: center;
+    // 15px below rather than Figma's 16: the 1px rule is inside Figma's frame
+    // but a CSS border adds to the box, so it comes out of the padding.
+    padding: layout.space(16) layout.space(24) (layout.space(16) - 1px);
+}
+
+// -- Logo
+//
+// Navigation centres the logo on the row both ways, out of flow, so the toggle
+// on the left (and, later, the account and cart on the right) cannot shift it.
+.sd-header__logo {
+    display: block;
+    line-height: 0;
+}
+
 .sd-header__logo img {
-    height: 36px;
     width: auto;
+}
+
+.sd-header--navigation .sd-header__logo {
+    left: 50%;
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.sd-header--navigation .sd-header__logo img {
+    height: $logo-height-mobile;
+
+    @media #{type.$desktop-query} {
+        height: $logo-height;
+    }
+}
+
+.sd-header--simple .sd-header__logo img {
+    height: $logo-height-simple-mobile;
+
+    @media #{type.$desktop-query} {
+        height: $logo-height-simple;
+    }
 }
 
 // -- Nav
@@ -84,15 +201,31 @@ $gutter-mobile: 24px;
 // Hidden below the breakpoint, where the off-canvas panel takes over. `display`
 // rather than visibility so the links are not reachable by keyboard while
 // off-screen.
+//
+// Three tracks: Categories pinned left, Learn pinned right, and a centre track
+// exactly the logo's width so neither menu can run underneath the absolutely
+// placed logo. Between 1081px and ~1210px the Categories row is wider than its
+// half; its links wrap to a second line rather than colliding with the logo.
 .sd-header__nav {
     display: none;
 
     @media #{type.$desktop-query} {
         align-items: center;
-        display: flex;
-        flex-wrap: wrap;
-        gap: layout.space(24);
+        column-gap: layout.space(24);
+        display: grid;
+        flex: 1;
+        grid-template-columns: minmax(0, 1fr) $logo-width minmax(0, 1fr);
     }
+}
+
+.sd-header__nav-start {
+    grid-column: 1;
+}
+
+.sd-header__nav-end {
+    display: flex;
+    grid-column: 3;
+    justify-content: flex-end;
 }
 
 .sd-nav__list {
@@ -129,8 +262,9 @@ $gutter-mobile: 24px;
 
 // -- Dropdown
 //
-// `hidden` is removed by script when it opens; the attribute is the state, and
-// the rule below only styles what an open panel looks like.
+// Not drawn in Figma; a local design built from tokens. `hidden` is removed by
+// script when it opens; the attribute is the state, and the rule below only
+// styles what an open panel looks like.
 .sd-nav__panel {
     background-color: var(--sd-neutral-10);
     border-radius: var(--sd-radius-field);
@@ -143,6 +277,13 @@ $gutter-mobile: 24px;
     position: absolute;
     top: calc(100% + #{layout.space(12)});
     z-index: 20;
+}
+
+.sd-header__nav-end .sd-nav__panel {
+    // The Learn group sits against the right gutter; a left-anchored panel
+    // would run off the viewport.
+    left: auto;
+    right: 0;
 }
 
 .sd-nav__panel[hidden] {
@@ -164,40 +305,45 @@ $gutter-mobile: 24px;
 }
 
 // -- Mobile toggle
+//
+// A 44px tap target (the medium control height) around Figma's 24px icon,
+// pulled back by the difference so the icon's left edge lands on the 20px
+// gutter where Figma draws it.
 .sd-header__toggle {
+    align-items: center;
     background: none;
     border: 0;
+    color: var(--sd-neutral-100);
     display: flex;
-    flex-direction: column;
-    gap: 5px;
-    padding: layout.space(8);
+    height: $sd-control-height-medium;
+    justify-content: center;
+    margin-left: calc((24px - #{$sd-control-height-medium}) / 2);
+    padding: 0;
+    width: $sd-control-height-medium;
 
     @media #{type.$desktop-query} {
         display: none;
     }
 }
 
-.sd-header__toggle-bar {
-    background-color: var(--sd-neutral-100);
-    border-radius: 2px;
+.sd-header__icon,
+.sd-offcanvas__icon {
     display: block;
-    height: 2px;
-    width: 24px;
 }
 
 // -- Off-canvas
 //
-// `hidden` on the container is the closed state, so with no JavaScript the panel
-// is simply never shown and the nav links remain in the DOM for crawlers.
+// Not drawn in Figma; a local design built from tokens. `hidden` on the
+// container is the closed state, so with no JavaScript the panel is simply
+// never shown and the nav links remain in the DOM for crawlers.
 .sd-offcanvas[hidden] {
     display: none;
 }
 
 .sd-offcanvas {
-    // The scrim behind the panel. Figma publishes no overlay colour and none of
-    // the ramps is a neutral black, so this is a local decision rather than a
-    // token — recorded alongside the other deviations in docs/foundation-usage.md.
-    background-color: rgba(0, 0, 0, 0.5);
+    // UNRESOLVED: Figma publishes no overlay colour. Previously a raw
+    // rgba(0, 0, 0, 0.5); now Neutral/100 at 50%, the nearest ramp colour.
+    background-color: color-mix(in srgb, var(--sd-neutral-100) 50%, transparent);
     inset: 0;
     position: fixed;
     z-index: 100;
@@ -217,13 +363,17 @@ $gutter-mobile: 24px;
 }
 
 .sd-offcanvas__close {
+    align-items: center;
     background: none;
     border: 0;
     color: var(--sd-neutral-100);
-    font-size: 32px;
-    line-height: 1;
+    display: flex;
+    height: $sd-control-height-medium;
+    justify-content: center;
     margin-bottom: layout.space(16);
-    padding: layout.space(8);
+    margin-left: calc((24px - #{$sd-control-height-medium}) / 2);
+    padding: 0;
+    width: $sd-control-height-medium;
 }
 
 .sd-offcanvas__list {

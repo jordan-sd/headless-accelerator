@@ -63,28 +63,70 @@ const settings = {
     { title: 'About Sleep Doctor', url: '/about' },
     { title: 'Sleep Quiz', url: '/quiz', cssClass: 'highlight' }
   ]),
-  footerVariant: 'Standard',
-  footerTagline: 'Better sleep, backed by science and supported by real people.',
-  newsletterHeading: 'Join our mailing list',
-  newsletterActionUrl: 'https://example.com/subscribe',
+  // FIXTURE_FOOTER=Simple node scripts/render-fixture.js renders the other
+  // footer variant; everything below is shared by both.
+  footerVariant: process.env.FIXTURE_FOOTER || 'Standard',
+  newsletterHeading: 'Better sleep, delivered',
+  footerTagline: 'Join our mailing list for regular sleep tips, exclusive deals, and more.',
+  newsletterActionUrl: 'https://example.com/subscribe?list=footer&source=site',
   footerMenuColumnsCollection: {
     items: [
-      menu('Shop', [{ title: 'Home Sleep Study', url: '/hss' }, { title: 'CPAP Machines', url: '/cpap' }, { title: 'Masks', url: '/masks' }]),
-      menu('Learn', [{ title: 'Sleep Health', url: '/health' }, { title: 'Guides', url: '/guides' }]),
-      menu('Support', [{ title: 'My Account', url: '/account' }, { title: 'Contact', url: '/contact' }]),
-      menu('About', [{ title: 'About Us', url: '/about' }, { title: 'Careers', url: '/careers' }])
+      menu('SHOP', [
+        { title: 'Home Sleep Study', url: '/hss' },
+        { title: 'CPAP', url: '/cpap' },
+        { title: 'Bedding', url: '/bedding' },
+        { title: 'Snoring', url: '/snoring' },
+        { title: 'Sleep Coaching', url: '/coaching' },
+        { title: 'Shop by Brand', url: '/brands' },
+        { title: 'Best Sellers', url: '/best-sellers' },
+        { title: 'HSA/FSA', url: '/hsa-fsa' }
+      ]),
+      menu('LEARN', [
+        { title: 'Sleep Health & Education', url: '/health' },
+        { title: 'Product Reviews', url: '/reviews' },
+        { title: 'Expert Videos', url: '/videos' },
+        { title: 'Find Your Chronotype', url: '/chronotype' },
+        { title: 'Customer Stories & Reviews', url: '/stories' },
+        { title: 'Take Sleep Quiz', url: '/quiz' }
+      ]),
+      menu('SUPPORT', [
+        { title: 'My Account', url: '/account' },
+        { title: 'Help Center', url: '/help' },
+        { title: 'Manage Subscriptions', url: '/subscriptions' },
+        { title: 'Shipping & Returns', url: '/shipping' },
+        { title: 'Price Match Guarantee', url: '/price-match' },
+        { title: 'Refer a Friend', url: '/refer' },
+        { title: 'Contact Us', url: '/contact' },
+        { title: 'Clinical Follow-Up Program', url: '/follow-up' },
+        { title: 'Forum', url: '/forum' }
+      ]),
+      menu('ABOUT', [
+        { title: 'About Us', url: '/about' },
+        { title: 'Clinical Care Team', url: '/care-team' },
+        { title: 'Editorial Guidelines', url: '/editorial' },
+        { title: 'Careers', url: '/careers' },
+        { title: 'In the News', url: '/news' },
+        { title: 'Provider Referrals', url: '/referrals' }
+      ])
     ]
   },
+  // Icons are picked by cssClass. `twitter` is the alias for x; Pinterest has
+  // no icon, so it exercises the text-link fallback.
   footerSocialMenu: menu('Social', [
-    { title: 'Instagram', url: 'https://instagram.com/example' },
-    { title: 'YouTube', url: 'https://youtube.com/@example' }
+    { title: 'Facebook', url: 'https://facebook.com/example', cssClass: 'facebook', openInNewTab: true },
+    { title: 'X', url: 'https://x.com/example', cssClass: 'twitter', openInNewTab: true },
+    { title: 'YouTube', url: 'https://youtube.com/@example', cssClass: 'youtube', openInNewTab: true },
+    { title: 'Instagram', url: 'https://instagram.com/example', cssClass: 'instagram', openInNewTab: true },
+    { title: 'TikTok', url: 'https://tiktok.com/@example', cssClass: 'tiktok', openInNewTab: true },
+    { title: 'Pinterest', url: 'https://pinterest.com/example', cssClass: 'pinterest', openInNewTab: true }
   ]),
   footerLegalMenu: menu('Legal', [
     { title: 'Privacy Policy', url: '/privacy' },
     { title: 'Terms of Service', url: '/terms' },
-    { title: 'Disclaimers', url: '/disclaimers' }
+    { title: 'Disclaimers', url: '/disclaimers' },
+    { title: '*Medical Disclaimers', url: '/medical-disclaimers', cssClass: 'highlight' }
   ]),
-  copyrightYear: 2026
+  copyrightText: process.env.FIXTURE_FOOTER === 'Simple' ? '©2026 Sleep Doctor LLC' : ''
 }
 
 const textHeaderSubhead = (id, size, heading, emphasis, subhead) => ({

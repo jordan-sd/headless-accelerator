@@ -20,12 +20,14 @@ export function childrenOf (item) {
   return Array.isArray(item?.children) ? item.children.filter(Boolean) : []
 }
 
-function linkAttrs (item) {
-  return attrs({
-    href: safeUrl(item.url),
+// safeUrl() already escapes, so href is interpolated directly. Passing it
+// through attrs() would escape it a second time and turn `&` into `&amp;amp;`.
+export function linkAttrs (item) {
+  const extra = attrs({
     target: item.openInNewTab ? '_blank' : null,
     rel: item.openInNewTab ? 'noopener noreferrer' : null
   })
+  return ` href="${safeUrl(item.url)}"${extra}`
 }
 
 export function renderLink (item, className) {
@@ -82,21 +84,4 @@ export function renderNavTree (items, depth = 0) {
   })
 
   return `<ul class="sd-offcanvas__list sd-offcanvas__list--depth-${depth}">${links.join('')}</ul>`
-}
-
-// -- Footer: a titled column of links.
-export function renderMenuColumn (menu) {
-  const items = itemsOf(menu)
-  if (!items.length) return ''
-
-  const heading = menu.menuTitle
-    ? `<h2 class="sd-footer__column-title">${escapeHtml(menu.menuTitle)}</h2>`
-    : ''
-
-  return `<div class="sd-footer__column">
-      ${heading}
-      <ul class="sd-footer__column-list">
-        ${items.map((item) => `<li>${renderLink(item, 'sd-footer__link')}</li>`).join('')}
-      </ul>
-    </div>`
 }

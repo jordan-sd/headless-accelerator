@@ -663,11 +663,14 @@ Things that are stale or unfinished, so nobody has to rediscover them:
   they need Commerce Tools and a search provider. `Simple+Cart` is likewise not a
   `headerVariant` option. Rendering dead icons would look finished and behave
   broken.
-- **The footer logo is the dark wordmark on a brand background.** Figma specifies
-  a light two-tone variant (`#bdc2f6` moon) that does not exist as an asset. A
-  white filter is applied as an interim.
-- **Footer social links render as text**, not the icon buttons Figma shows; no
-  icon assets yet.
+- **Footer logo and social icons: resolved.** The footer uses the light two-tone
+  assets exported from Figma (`public/assets/images/logo-light.svg`,
+  `logo-mark-light.svg`) and the invert filter is gone. The moon's two child
+  ellipses carry an unresolved `#bdc2f6`, but the boolean result Figma renders
+  and exports is Primary/30 `#cbc4f6`, which is what the assets use. Social links
+  are 34px icon buttons with inline `currentColor` SVGs from
+  `netlify/lib/chrome/icons.js`, picked by the menu item's `cssClass`; an
+  unrecognised key falls back to a text link.
 - **`public/index.html` was a UIkit-era static placeholder** shadowing `/` in
   `netlify dev`. Removed. Note that `netlify dev` falls through to the origin when
   an edge function returns 404, so a missing page shows the dev server's own

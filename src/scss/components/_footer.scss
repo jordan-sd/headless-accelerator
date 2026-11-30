@@ -2,8 +2,18 @@
 // Footer
 // =============================================================================
 //
-// Figma: Global / Footer (2316:2134). Brand-coloured, two blocks: an upper row
-// of brand plus link columns, and a lower legal row under a rule.
+// Figma: Global / Footer (2316:2134), re-read 2026-11-30.
+//
+//   Standard  desktop 2316:2501 (1440x586)   mobile 2316:2414 (393 wide)
+//   Simple    desktop 2316:2611 (1440x108)   mobile 2316:2631
+//
+// Mobile is the base and the desktop frame applies above the type breakpoint,
+// the same switch the type scale uses — so a heading's size and the layout
+// around it change at the same width.
+//
+// Values Figma draws that have no token or scale step are marked UNRESOLVED
+// with the Figma value. Each uses the nearest existing step as instructed and
+// is waiting on a designer, not on a developer.
 //
 // =============================================================================
 
@@ -11,172 +21,467 @@
 @use "../foundation/type" as type;
 @use "../foundation/layout" as layout;
 
-$gutter-desktop: 40px;
-$gutter-mobile: 24px;
-
 .sd-footer {
     background-color: var(--sd-primary-80);
     color: var(--sd-neutral-10);
 }
 
+// The global ring is Primary/60, which is 1.78:1 on this Primary/80 band — the
+// failure AGENTS.md records under "Known drift". Neutral/10 is 12.16:1 here.
+.sd-footer :focus-visible {
+    outline-color: var(--sd-neutral-10);
+}
+
+// =============================================================================
+// Standard
+// =============================================================================
+
+// UNRESOLVED: Figma's mobile root gap is 48px; the spacing scale has 40 and 60.
+// Nearest is 40.
 .sd-footer__inner {
     display: flex;
     flex-direction: column;
     gap: layout.space(40);
-    padding: layout.space(40) $gutter-mobile;
+    padding: layout.space(40) layout.space(24);
 
     @media #{type.$desktop-query} {
         gap: layout.space(60);
-        padding: layout.space(60) $gutter-desktop layout.space(40);
+        padding: layout.space(60) layout.space(40) layout.space(40);
     }
 }
 
-// -- Upper
+// -- Upper row: brand block beside the link columns
 //
-// Figma spaces the brand block and the link columns 200px apart at 1440. That is
-// a measurement of a specific frame, not a rule — space-between with a floor
-// holds the same relationship at every width.
+// UNRESOLVED: Figma's minimum gap here is 200px, off the scale. It is a floor
+// under space-between, which is what produces the drawn spacing at 1440
+// (1360 - 340 - 815 = 205), so the largest step, 100, stands in as the floor
+// and the rendered spacing at 1440 is unchanged.
 .sd-footer__upper {
     display: flex;
     flex-direction: column;
-    gap: layout.space(40);
+    gap: layout.space(40); // UNRESOLVED: Figma mobile 48px, as .sd-footer__inner
 
     @media #{type.$desktop-query} {
+        align-items: flex-start;
         flex-direction: row;
-        gap: layout.space(80);
+        gap: layout.space(100);
         justify-content: space-between;
     }
 }
 
+// UNRESOLVED: Figma separates the signup group from the social row by 48px on
+// both viewports. Nearest step is 40.
 .sd-footer__brand {
+    align-items: center;
     display: flex;
     flex-direction: column;
-    gap: layout.space(32);
-    max-width: 420px;
-}
-
-// Figma specifies a light two-tone logo for the footer (a #bdc2f6 moon) that
-// does not exist as an asset. Until it does, the dark wordmark is knocked out to
-// white — otherwise it is near-invisible on the brand surface. Replace the filter
-// with the real asset, do not tune it.
-.sd-footer__logo img {
-    filter: brightness(0) invert(1);
-    height: 36px;
-    width: auto;
-}
-
-.sd-footer__tagline {
-    @include type.paragraph("medium");
-}
-
-// -- Link columns
-.sd-footer__columns {
-    display: grid;
     gap: layout.space(40);
-    grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+    text-align: center;
 
     @media #{type.$desktop-query} {
-        display: flex;
-        gap: layout.space(80);
+        align-items: flex-start;
+        flex: 0 0 340px;
+        text-align: start;
     }
 }
 
-.sd-footer__column {
+.sd-footer__signup {
+    align-items: inherit;
     display: flex;
     flex-direction: column;
-    gap: layout.space(16);
+    gap: layout.space(32);
+    width: 100%;
 }
 
-// Figma types these in capitals. text-transform rather than expecting an editor
-// to shout in the field — they type "Shop" and get "SHOP".
-.sd-footer__column-title {
+.sd-footer__logo {
+    display: inline-block;
+}
+
+// -- Newsletter
+.sd-footer__newsletter {
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(20);
+    width: 100%;
+}
+
+.sd-footer__intro {
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(8);
+}
+
+.sd-footer__title {
     color: var(--sd-secondary-40);
-    text-transform: uppercase;
-    @include type.paragraph("medium", $sd-font-weight-bold);
+    @include type.title("medium");
 }
 
-.sd-footer__column-list {
+.sd-footer__description {
+    @include type.paragraph("medium");
+}
+
+.sd-footer__form {
+    align-items: stretch;
     display: flex;
     flex-direction: column;
     gap: layout.space(12);
+
+    @media #{type.$desktop-query} {
+        align-items: flex-start;
+    }
+}
+
+// UNRESOLVED: Figma fills the field with Neutral/10 at 20% opacity, which
+// composites to #584aad on this band. There are no alpha tokens; the nearest
+// ramp step is Primary/60 (#543cdd). Its edge against the band is 1.78:1, under
+// WCAG 1.4.11's 3:1 for a control boundary — but Figma's own 20% white measures
+// the same, so that is inherited from the design. The placeholder (Neutral/40,
+// 4.92:1) and the Subscribe button beside it are what identify the field.
+.sd-footer__input {
+    background-color: var(--sd-primary-60);
+    border: 0;
+    border-radius: var(--sd-radius-field);
+    color: var(--sd-neutral-10);
+    padding: layout.space(12) layout.space(16);
+    // The mobile brand block is centred, and inputs inherit text-align; Figma
+    // keeps the placeholder at the start on both viewports.
+    text-align: start;
+    width: 100%;
+    @include type.paragraph("medium");
+}
+
+.sd-footer__input::placeholder {
+    color: var(--sd-neutral-40);
+    opacity: 1;
+}
+
+// Reuses .sd-button--white with the medium / narrow / icon-right geometry and
+// repaints the label. Deviations from the Figma button, all small:
+//
+// UNRESOLVED: Figma draws the control 48px tall; the system's control heights
+//   are 54 / 44 / 38. Nearest is $sd-control-height-medium (44).
+// - Figma pads it 28 / 24; the system's narrow icon-right medium is 28 / 22.
+// - Figma labels it in List/Medium bold (16/20); the label type is set to match
+//   below rather than the button default, Paragraph/Medium bold (16/24).
+// - Figma draws a 2px Neutral/10 stroke on a Neutral/10 fill, which renders as
+//   nothing, so it is omitted.
+// - Figma draws no hover state; .sd-button--white's own hover applies.
+.sd-footer__subscribe {
+    color: var(--sd-primary-60);
+    min-height: $sd-control-height-medium;
+    @include type.list-text("medium", $sd-font-weight-bold, desktop);
+}
+
+.sd-footer__subscribe > .sd-footer__subscribe-icon {
+    height: 20px;
+    width: 20px;
+}
+
+// -- Social
+.sd-footer__social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: layout.space(20);
+    justify-content: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    @media #{type.$desktop-query} {
+        justify-content: flex-start;
+    }
+}
+
+// UNRESOLVED: Figma strokes the circle at 1.4167px (a 1px stroke on a 24px
+// component scaled to 34). Rendered at 1px.
+.sd-footer__social-link {
+    align-items: center;
+    border: 1px solid var(--sd-neutral-10);
+    border-radius: var(--sd-radius-pill);
+    color: var(--sd-neutral-10);
+    display: inline-flex;
+    height: 34px;
+    justify-content: center;
+    width: 34px;
+}
+
+.sd-footer__social-link:hover {
+    color: var(--sd-neutral-10);
+}
+
+// An item whose cssClass names no known icon: plain text, no circle.
+.sd-footer__social-link--text {
+    border: 0;
+    height: auto;
+    text-decoration: none;
+    width: auto;
+    @include type.paragraph("small");
+}
+
+.sd-footer__social-link--text:hover {
+    text-decoration: underline;
+}
+
+// -- Link columns
+//
+// Mobile is an accordion: a 1px Primary/60 rule above every column and below
+// the last. UNRESOLVED: Figma draws those rules 390px wide in a 345px content
+// box, bleeding past the 24px gutter to the frame edge. They are contained to
+// the content box here.
+.sd-footer__columns {
+    border-bottom: 1px solid var(--sd-primary-60);
+    display: flex;
+    flex-direction: column;
+
+    @media #{type.$desktop-query} {
+        border-bottom: 0;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: layout.space(40) layout.space(80);
+    }
+}
+
+// The rule is a CSS border where Figma's is a zero-height line, so 1px comes off
+// the top padding to keep each collapsed row 64px.
+.sd-footer__column {
+    border-top: 1px solid var(--sd-primary-60);
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(16);
+    padding-block: calc(#{layout.space(20)} - 1px) layout.space(20);
+
+    @media #{type.$desktop-query} {
+        border-top: 0;
+        padding-block: 0;
+    }
+}
+
+// Figma types these in capitals and uses no text-case property, so they render
+// as authored. Neutral/10 on mobile, Secondary/40 on desktop.
+.sd-footer__column-title {
+    color: var(--sd-neutral-10);
+    @include type.paragraph("medium", $sd-font-weight-bold);
+
+    @media #{type.$desktop-query} {
+        color: var(--sd-secondary-40);
+    }
+}
+
+// Rendered `hidden`; the behaviour script reveals it. Mobile only — on desktop
+// the columns are always open and the plain label is the title.
+.sd-footer__toggle {
+    align-items: center;
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    display: flex;
+    font: inherit;
+    gap: layout.space(16);
+    justify-content: space-between;
+    padding: 0;
+    text-align: start;
+    width: 100%;
+
+    @media #{type.$desktop-query} {
+        display: none;
+    }
+}
+
+.sd-footer__toggle[hidden] {
+    display: none;
+}
+
+// One rendering of the title at a time, so nothing is announced twice: the
+// button on mobile once the script has revealed it, the plain label otherwise.
+.sd-footer__toggle:not([hidden]) + .sd-footer__column-label {
+    display: none;
+
+    @media #{type.$desktop-query} {
+        display: inline;
+    }
+}
+
+.sd-footer__chevron {
+    flex-shrink: 0;
+}
+
+.sd-footer__toggle[aria-expanded="true"] .sd-footer__chevron {
+    transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .sd-footer__chevron {
+        transition: transform 200ms ease;
+    }
+}
+
+// Figma does not draw the expanded state; it uses the desktop link styling.
+.sd-footer__links {
+    display: flex;
+    flex-direction: column;
+    gap: layout.space(16);
     list-style: none;
     margin: 0;
     padding: 0;
 }
 
+// The accordion is mobile-only, and the breakpoint lives here rather than in
+// the script: above it a list the script collapsed is shown anyway, so
+// resizing a phone-width window up to desktop never leaves a column empty.
+.sd-footer__links[hidden] {
+    display: none;
+
+    @media #{type.$desktop-query} {
+        display: flex;
+    }
+}
+
+// The links are inline, so a plain <li> would size its line box from the
+// footer's inherited 16/24 rather than the link's own step and add 2px a row.
+// As flex containers the items size to the link exactly.
+.sd-footer__links > li,
+.sd-footer__legal-list > li {
+    display: flex;
+}
+
 .sd-footer__link,
-.sd-footer__social-link {
+.sd-footer__legal-link {
     color: var(--sd-neutral-10);
     text-decoration: none;
     @include type.paragraph("small");
 }
 
+// The reset's a:hover is (0,1,1) and recolours to Primary/80, so the colour is
+// restated here as well as the underline.
 .sd-footer__link:hover,
-.sd-footer__social-link:hover,
 .sd-footer__legal-link:hover {
     color: var(--sd-neutral-10);
     text-decoration: underline;
 }
 
-// -- Newsletter
-.sd-footer__newsletter {
-    align-items: flex-end;
+// -- Legal row
+//
+// Desktop: a rule, then copyright left and links right. Mobile: no rule, links
+// stacked first and the copyright last, so the column is reversed — the DOM
+// keeps the desktop order. Only the copyright moves, and it is not focusable,
+// so tab order is the same on both viewports.
+.sd-footer__legal {
+    align-items: flex-start;
     display: flex;
-    flex-wrap: wrap;
-    gap: layout.space(12);
+    flex-direction: column-reverse;
+    gap: layout.space(20);
+
+    @media #{type.$desktop-query} {
+        align-items: center;
+        border-top: 1px solid var(--sd-primary-60);
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: layout.space(24);
+        justify-content: space-between;
+        padding-top: calc(#{layout.space(32)} - 1px);
+    }
 }
 
-.sd-footer__newsletter .sd-field {
-    flex: 1 1 220px;
+.sd-footer__copyright {
+    @include type.paragraph("small");
 }
 
-// The label sits on the brand surface, not on white like every other field.
-.sd-footer__newsletter .sd-field__label {
-    color: var(--sd-neutral-10);
-}
-
-.sd-footer__social {
-    align-items: center;
+// UNRESOLVED: Figma's mobile legal links are #e9ecf2 (the off-ramp
+// --sd-divider) where desktop is Neutral/10. Neutral/10 is used on both.
+.sd-footer__legal-list {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: layout.space(20);
     list-style: none;
     margin: 0;
     padding: 0;
+
+    @media #{type.$desktop-query} {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: layout.space(24);
+    }
 }
 
-// -- Legal
-.sd-footer__legal {
+// `highlight` in a legal item's cssClass: Tertiary/30, underlined, at both
+// widths — Figma underlines it in the desktop and mobile Simple frames alike.
+.sd-footer__legal-link--highlight,
+.sd-footer__legal-link--highlight:hover {
+    color: var(--sd-tertiary-30);
+    text-decoration: underline;
+}
+
+// Figma leaves the leading asterisk out of the underline. A parent's
+// text-decoration does not propagate into an inline-block child.
+.sd-footer__legal-mark {
+    display: inline-block;
+}
+
+// =============================================================================
+// Simple
+// =============================================================================
+
+// UNRESOLVED: Figma pads the desktop row 24 / 150; 150 is off the scale and the
+// largest step is 100.
+.sd-footer--simple .sd-footer__inner {
     align-items: center;
-    border-top: 1px solid var(--sd-divider);
+    gap: layout.space(32);
+    padding: layout.space(24) layout.space(20) layout.space(40);
+
+    @media #{type.$desktop-query} {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: layout.space(24) layout.space(100);
+    }
+}
+
+// UNRESOLVED: Figma's mobile mark-to-copyright gap is 10px, between the 8 and
+// 12 steps; 12 is used. Desktop is 20, on the scale.
+.sd-footer__identity {
+    align-items: center;
     display: flex;
-    flex-wrap: wrap;
-    gap: layout.space(24);
-    justify-content: space-between;
-    padding-top: layout.space(32);
+    gap: layout.space(12);
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(20);
+    }
 }
 
-.sd-footer--simple .sd-footer__legal {
-    border-top: 0;
-    padding-top: 0;
+.sd-footer__mark {
+    height: 32px;
+    width: 32px;
+
+    @media #{type.$desktop-query} {
+        height: 60px;
+        width: 60px;
+    }
 }
 
-.sd-footer__copyright {
-    color: var(--sd-neutral-10);
-    @include type.paragraph("small");
+// Figma: List/Medium on desktop (16/20) and List/Large on mobile (16/20).
+.sd-footer--simple .sd-footer__copyright,
+.sd-footer--simple .sd-footer__legal-link {
+    @include type.list-text("medium", $mobile-step: "large");
 }
 
-.sd-footer__legal-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: layout.space(24);
-    list-style: none;
-    margin: 0;
-    padding: 0;
+.sd-footer--simple .sd-footer__legal-list {
+    align-items: center;
 }
 
-.sd-footer__legal-link {
-    color: var(--sd-divider);
-    text-decoration: none;
-    @include type.paragraph("small");
+// Mobile Simple sets "*Medical Disclaimers" apart from the other links: in
+// Figma it is a sibling of the link list, so the root's 32 gap applies rather
+// than the list's 20. 20 + 12 = 32. Desktop keeps it inline with a 20 gap.
+.sd-footer--simple .sd-footer__legal-list > li:has(.sd-footer__legal-link--highlight) {
+    margin-block-start: layout.space(12);
+
+    @media #{type.$desktop-query} {
+        margin-block-start: 0;
+    }
+}
+
+.sd-footer--simple .sd-footer__legal-list {
+
+    @media #{type.$desktop-query} {
+        gap: layout.space(20);
+    }
 }

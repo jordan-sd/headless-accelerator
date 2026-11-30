@@ -10,7 +10,7 @@ Unlike page-specific components, the global site settings are queried and render
 - **title** (Symbol, Required): Display name of the entry (e.g. "Global Settings").
 - **headerMenu** (Reference to `NavigationMenu`, Optional): Reference to the navigation menu entry for the top header.
 - **headerMenuRight** (Reference to `NavigationMenu`, Optional): Optional second menu rendered on the right-hand side of the header. With a centered logo it fills the space to the right of the mark; with the other layouts it becomes a right-aligned utility nav (account, cart, CTA). See [Header Layout](#header-layout).
-- **footerMenu** (Reference to `NavigationMenu`, Optional): Reference to the navigation menu entry for the page footer.
+- **footerVariant**, **footerTagline**, **newsletterHeading**, **newsletterActionUrl**, **footerMenuColumns**, **footerSocialMenu**, **footerLegalMenu**, **copyrightText**: the footer. See [Footer](#footer).
 - **defaultSeoTitle** (Symbol, Optional): Fallback page title if the individual Page entry doesn't specify one.
 - **defaultSeoDescription** (Text, Optional): Fallback page meta description if the individual Page entry doesn't specify one.
 - **customScripts** (Text, Optional): Custom raw script injections appended right before the closing `</body>` tag (e.g. analytics, pixel trackers).
@@ -59,9 +59,72 @@ on the right.
 
 ---
 
+## Footer
+
+Rendered by `netlify/lib/chrome/footer.js` against Figma's Global / Footer.
+Fonts, colours and spacing are fixed by the design; editors control the words,
+the links and which variant renders.
+
+### Fields
+
+| Field | Type | Required | What it does |
+|---|---|---|---|
+| `footerVariant` | Symbol: `Standard`, `Simple` | No (Standard) | **Standard** is the full footer: logo, signup block, social icons, up to four link columns, then copyright and legal links. **Simple** is one row of logo mark, copyright and legal links, for focused pages such as checkout. |
+| `newsletterHeading` | Symbol | No | The large orange title of the signup block, e.g. "Better sleep, delivered". Also the screen-reader label of the email field. Standard only. |
+| `footerTagline` | Text | No | The line under that title, e.g. "Join our mailing list for regular sleep tips, exclusive deals, and more." Standard only. |
+| `newsletterActionUrl` | Symbol | No | Where the signup form posts. **Leave it empty and the email field and Subscribe button are not rendered at all** — the title and tagline still show. There is no default endpoint. |
+| `footerMenuColumns` | References to `navigationMenu`, max 4 | No | One link column each. The menu's `menuTitle` is the column heading and renders exactly as typed — type it in capitals ("SHOP") if you want capitals. On phones each column becomes a collapsible row. Standard only. |
+| `footerSocialMenu` | Reference to `navigationMenu` | No | The row of round social icons. See [Social icons](#social-icons). Standard only. |
+| `footerLegalMenu` | Reference to `navigationMenu` | No | Small links beside the copyright (Privacy Policy, Terms…). Both variants. See [Highlighted legal link](#highlighted-legal-link). |
+| `copyrightText` | Symbol | No | The copyright line, exactly as typed, e.g. "© 2026 Sleep Doctor. All rights reserved." or "©2026 Sleep Doctor LLC". Left empty it renders "© {current year} {site title}. All rights reserved.", so the year never goes stale. Both variants. Added by migration 50. |
+
+### Social icons
+
+Each item in `footerSocialMenu` picks its icon with its `cssClass`. The item's
+`title` is not shown — it becomes the link's name for screen readers, so make it
+the network's name ("Instagram").
+
+| `cssClass` | Icon |
+|---|---|
+| `facebook` | Facebook |
+| `x` | X |
+| `twitter` | X (the old name still works) |
+| `youtube` | YouTube |
+| `instagram` | Instagram |
+| `tiktok` | TikTok |
+
+Matching ignores case. An item with none of these renders as a plain text link
+rather than an empty circle — that is how to add a network there is no icon for
+yet. Icons appear in the order the menu lists them.
+
+```json
+[
+  { "title": "Facebook", "url": "https://facebook.com/sleepdoctor", "cssClass": "facebook", "openInNewTab": true },
+  { "title": "Instagram", "url": "https://instagram.com/sleepdoctor", "cssClass": "instagram", "openInNewTab": true }
+]
+```
+
+### Highlighted legal link
+
+Add `highlight` to a `footerLegalMenu` item's `cssClass` and it renders pink and
+underlined, as Figma draws "*Medical Disclaimers". A leading `*` in the title is
+kept out of the underline, so type the title as `*Medical Disclaimers`.
+
+### What renders where
+
+- **Standard, desktop:** logo, signup block and social icons on the left; link
+  columns on the right; a rule, then copyright left and legal links right.
+- **Standard, phone:** everything centred and stacked; link columns become
+  collapsible rows (collapsed until tapped); legal links stacked, copyright last.
+  Without JavaScript the columns simply show open.
+- **Simple:** logo mark and copyright, then the legal links — one row on
+  desktop, a centred stack on a phone.
+
+---
+
 ## Menu Configuration Schema
 
-The `headerMenu`, `headerMenuRight` and `footerMenu` fields link to entries of type `NavigationMenu`. The structure of `NavigationMenu` contains a `menu` JSON field representing a tree of links.
+The `headerMenu`, `headerMenuRight` and footer menu fields link to entries of type `NavigationMenu`. The structure of `NavigationMenu` contains a `menu` JSON field representing a tree of links.
 
 Each node accepts `title`, `url`, `cssClass`, `openInNewTab` and `children`. Nesting is unbounded and how it renders depends on depth:
 
@@ -72,7 +135,7 @@ Each node accepts `title`, `url`, `cssClass`, `openInNewTab` and `children`. Nes
 | 3 levels | **Multi-column dropdown** — each second-level item becomes a column heading, its children the column's links | Nested collapsible sections |
 | 4+ levels | Static indented lists inside the column | Nested collapsible sections |
 
-`footerMenu` still renders flat and ignores `children`.
+The footer menus render flat and ignore `children`. See [Footer](#footer).
 
 ### Multi-column dropdowns
 
@@ -186,4 +249,5 @@ Following PWA performance guidelines, branding assets are kept as static assets 
 - **Logo**: Stored in `/public/assets/images/logo.svg`.
   - The header loader automatically falls back to settings `title` text if the static SVG is not found.
   - Sizing lives in `src/scss/components/_navbar.scss`, not in the markup.
+- **Footer logos**: `/public/assets/images/logo-light.svg` (Standard) and `/public/assets/images/logo-mark-light.svg` (Simple) — the light two-tone wordmark and mark from Figma, drawn for the brand-coloured footer. Social icons are inline SVG in `netlify/lib/chrome/icons.js`, not files.
 - **Favicons & Touch Icons**: Stored in `/public/favicon.ico` and `/public/apple-icon.png` (used by native OS PWA installers).

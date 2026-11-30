@@ -174,13 +174,13 @@ Recorded so nobody has to rediscover them:
 - **Field padding is 1px under Figma's**, to keep control heights exact. See
   above.
 - **Tag horizontal padding is not published** in Figma; 8px is a local decision.
-- **The off-canvas scrim** (`rgba(0, 0, 0, 0.5)`) has no Figma equivalent and no
-  ramp step is a neutral black, so it is a local decision.
-- **`--sd-divider` (`#e9ecf2`)** is an off-ramp colour the Figma header and footer
-  use for the nav rule and the legal links. Declared in `_tokens.scss` section 4b
+- **The off-canvas scrim** (Neutral/100 at 50% via `color-mix`) has no Figma
+  equivalent and no ramp step is pure black, so Neutral/100 is the nearest token.
+  A local decision.
+- **`--sd-divider` (`#e9ecf2`)** is an off-ramp colour the Figma header uses for
+  the desktop nav rule (the footer's mobile legal links also use it in Figma, but
+  render `--sd-neutral-10` to match desktop). Declared in `_tokens.scss` section 4b
   and pending designer confirmation of the intended ramp step.
-- **The footer logo** is the dark wordmark knocked out to white with a filter.
-  Figma specifies a light two-tone variant that does not exist as an asset.
 - **Green button hover label** is Primary/10 (`#faf9ff`) where every other button
   state uses Neutral/10 (`#ffffff`). Reproduced faithfully, but it looks like an
   inconsistency in the Figma file rather than an intent — worth raising with the

@@ -18,6 +18,7 @@ import './scss/site.scss'
 import initTrustTeamCarousel from './behaviours/trust-team.js'
 import initMediaMulticolumnRail from './behaviours/media-multicolumn.js'
 import initVideoFacade from './behaviours/media-video.js'
+import initFooterAccordion from './behaviours/footer-accordion.js'
 
 // -- Registry
 
@@ -31,7 +32,8 @@ const BEHAVIOURS = {
   'text-disclosure': initTextDisclosure,
   'trust-team-carousel': initTrustTeamCarousel,
   'media-multicolumn-carousel': initMediaMulticolumnRail,
-  'video-facade': initVideoFacade
+  'video-facade': initVideoFacade,
+  'footer-accordion': initFooterAccordion
 }
 
 // Idempotent: a behaviour is applied at most once per element, so re-enhancing
@@ -62,6 +64,14 @@ function setOffcanvasOpen (panel, open) {
   panel.hidden = !open
   // Locking the body prevents the page scrolling behind the overlay on iOS.
   document.body.style.overflow = open ? 'hidden' : ''
+
+  // The panel is announced as a modal dialog, so the page behind it has to
+  // actually be out of reach: `inert` removes it from the tab order and the
+  // accessibility tree, which keeps focus inside the panel without a
+  // hand-rolled Tab trap.
+  Array.from(document.body.children).forEach((el) => {
+    if (!el.contains(panel)) el.inert = open
+  })
 
   document.querySelectorAll(`[aria-controls="${panel.id}"]`).forEach((toggle) => {
     toggle.setAttribute('aria-expanded', String(open))
@@ -107,10 +117,17 @@ function initOffcanvas (panel) {
 
 // -- Desktop dropdown
 
+let dropdownCount = 0
+
 function initDropdown (item) {
   const trigger = item.querySelector('.sd-nav__trigger')
   const panel = item.querySelector('.sd-nav__panel')
   if (!trigger || !panel) return
+
+  // Ids are assigned here rather than server-side so two menus rendering the
+  // same item can never collide.
+  if (!panel.id) panel.id = `sd_dropdown_${++dropdownCount}`
+  trigger.setAttribute('aria-controls', panel.id)
 
   const setOpen = (open) => {
     panel.hidden = !open

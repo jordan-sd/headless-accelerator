@@ -62,6 +62,7 @@ export function buildPageQuery () {
           headerMenuRight { sys { id } menuTitle menu }
           footerVariant
           footerTagline
+          copyrightText
           newsletterHeading
           newsletterActionUrl
           footerMenuColumnsCollection(limit: 4) { items { sys { id } menuTitle menu } }
